@@ -23,8 +23,21 @@ function readJson(relativePath: string) {
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use((req, _res, next) => {
-  console.log('[ops-api] ' + req.method + ' ' + req.url);
+// US4 - Logs sobres : par défaut, seules les erreurs et les requêtes lentes (> 500 ms) sont écrites.
+// LOG_LEVEL=debug réactive le journal complet, utile en développement.
+const LOG_LEVEL = process.env.LOG_LEVEL ?? 'warn';
+const SLOW_REQUEST_MS = 500;
+
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - startedAt;
+    // Le flux SSE reste ouvert longtemps : ce n'est pas une requête lente.
+    if (req.path === '/api/events') return;
+    if (LOG_LEVEL === 'debug' || res.statusCode >= 500 || duration > SLOW_REQUEST_MS) {
+      console.log('[ops-api] ' + req.method + ' ' + req.url + ' ' + res.statusCode + ' ' + duration + 'ms');
+    }
+  });
   next();
 });
 // US3 - Fichiers statiques : gardés 7 jours en cache par le navigateur (ETag pour revalider ensuite).
