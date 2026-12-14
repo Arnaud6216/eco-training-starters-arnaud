@@ -18,6 +18,12 @@ type RecordRow = {
   notes: string;
   history: Array<{ timestamp: string; message: string }>;
 };
+type RecordPage = { items: RecordRow[]; total: number; page: number; limit: number };
+type RecordSummary = {
+  statusCounts: Record<string, number>;
+  teams: Array<{ key: string; total: number; average: number; warningCount: number; reviewCount: number }>;
+  urgent: RecordRow[];
+};
 type SettingsPayload = {
   pollingMs: number;
   autoRefresh: boolean;
@@ -327,7 +333,10 @@ function DashboardPage({
   );
 }
 
-function TablePage({ records }: { records: RecordRow[] }) {
+function TablePage({ recordPage, onPageChange }: { recordPage: RecordPage; onPageChange: (page: number) => void }) {
+  const records = recordPage.items;
+  const offset = (recordPage.page - 1) * recordPage.limit;
+  const pageCount = Math.max(Math.ceil(recordPage.total / recordPage.limit), 1);
   const [selectedId, setSelectedId] = useState(records[0]?.id ?? '');
 
   useEffect(() => {
@@ -351,7 +360,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
 
       <section className="ops-records-grid">
         <article className="ops-panel ops-record-list">
-          {records.slice(0, 18).map((record, index) => {
+          {records.map((record, index) => {
             const meta = statusInfo(record.status);
             const isSelected = record.id === selectedRecord?.id;
             return (
@@ -362,7 +371,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
                 onClick={() => setSelectedId(record.id)}
               >
                 <div className="ops-card-header">
-                  <strong>{formatRecordId(record, index)}</strong>
+                  <strong>{formatRecordId(record, offset + index)}</strong>
                   <span className={'ops-status-pill ' + meta.tone}>{meta.label}</span>
                 </div>
                 <div className="ops-record-meta">
@@ -376,6 +385,21 @@ function TablePage({ records }: { records: RecordRow[] }) {
               </button>
             );
           })}
+          <nav className="ops-pagination" aria-label="Pagination des dossiers">
+            <button type="button" disabled={recordPage.page <= 1} onClick={() => onPageChange(recordPage.page - 1)}>
+              Precedent
+            </button>
+            <span>
+              Page {recordPage.page} / {pageCount}
+            </span>
+            <button
+              type="button"
+              disabled={recordPage.page >= pageCount}
+              onClick={() => onPageChange(recordPage.page + 1)}
+            >
+              Suivant
+            </button>
+          </nav>
         </article>
 
         <aside className="ops-panel ops-record-detail">
@@ -384,7 +408,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
               <div className="ops-section-header">
                 <div>
                   <p className="ops-eyebrow">Detail</p>
-                  <h2>{formatRecordId(selectedRecord, Math.max(selectedIndex, 0))}</h2>
+                  <h2>{formatRecordId(selectedRecord, offset + Math.max(selectedIndex, 0))}</h2>
                 </div>
                 <span className={'ops-status-pill ' + statusInfo(selectedRecord.status).tone}>
                   {statusInfo(selectedRecord.status).label}
@@ -626,7 +650,10 @@ function SettingsPage({ settings }: { settings: SettingsPayload }) {
 export default function OpsApp() {
   const [sessionToken, setSessionToken] = useState<string | null>(() => window.localStorage.getItem('ops-session'));
   const [dashboard, setDashboard] = useState<DashboardPayload | null>(null);
-  const [records, setRecords] = useState<RecordRow[]>([]);
+  const [recordPage, setRecordPage] = useState<RecordPage>({ items: [], total: 0, page: 1, limit: 10 });
+  const [summary, setSummary] = useState<RecordSummary | null>(null);
+  const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [settings, setSettings] = useState<SettingsPayload | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsPayload | null>(null);
 
@@ -642,11 +669,11 @@ export default function OpsApp() {
     function loadData() {
       Promise.all([
         fetchJson<DashboardPayload>('/api/dashboard'),
-        fetchJson<RecordRow[]>('/api/records'),
+        fetchJson<RecordSummary>('/api/records/summary'),
         fetchJson<AnalyticsPayload>('/api/analytics')
-      ]).then(([dashboardPayload, recordPayload, analyticsPayload]) => {
+      ]).then(([dashboardPayload, summaryPayload, analyticsPayload]) => {
         setDashboard(dashboardPayload);
-        setRecords(recordPayload);
+        setSummary(summaryPayload);
         setAnalytics(analyticsPayload);
       });
     }
@@ -660,12 +687,14 @@ export default function OpsApp() {
         return;
       }
       loadData();
+      setRefreshKey((key) => key + 1);
     }
 
     function onVisibilityChange() {
       if (!document.hidden && pendingUpdate) {
         pendingUpdate = false;
         loadData();
+        setRefreshKey((key) => key + 1);
       }
     }
 
@@ -680,58 +709,31 @@ export default function OpsApp() {
     };
   }, [sessionToken]);
 
-  const statusSummary = useMemo<StatusSnapshot[]>(() => {
-    const counts = records.reduce<Record<string, number>>((accumulator, record) => {
-      accumulator[record.status] = (accumulator[record.status] ?? 0) + 1;
-      return accumulator;
-    }, {});
+  // US2 - Une seule page de dossiers est chargée à la fois (10 éléments).
+  useEffect(() => {
+    if (!sessionToken) {
+      return;
+    }
+    fetchJson<RecordPage>('/api/records?page=' + page + '&limit=10').then(setRecordPage);
+  }, [sessionToken, page, refreshKey]);
 
+  const statusSummary = useMemo<StatusSnapshot[]>(() => {
+    const counts = summary?.statusCounts ?? {};
     return Object.keys(STATUS_META).map((key) => ({
       key,
       label: STATUS_META[key].label,
       tone: STATUS_META[key].tone,
       count: counts[key] ?? 0
     }));
-  }, [records]);
+  }, [summary]);
 
   const teamSummary = useMemo<TeamSnapshot[]>(() => {
-    const buckets = records.reduce<
-      Record<string, { total: number; scoreTotal: number; warningCount: number; reviewCount: number }>
-    >((accumulator, record) => {
-      if (!accumulator[record.team]) {
-        accumulator[record.team] = { total: 0, scoreTotal: 0, warningCount: 0, reviewCount: 0 };
-      }
-
-      accumulator[record.team].total += 1;
-      accumulator[record.team].scoreTotal += record.score;
-      if (record.status === 'warning') {
-        accumulator[record.team].warningCount += 1;
-      }
-      if (record.status === 'review') {
-        accumulator[record.team].reviewCount += 1;
-      }
-
-      return accumulator;
-    }, {});
-
-    return Object.entries(buckets)
-      .map(([key, bucket]) => ({
-        key,
-        label: teamLabel(key),
-        total: bucket.total,
-        average: Math.round(bucket.scoreTotal / bucket.total),
-        warningCount: bucket.warningCount,
-        reviewCount: bucket.reviewCount
-      }))
+    return (summary?.teams ?? [])
+      .map((team) => ({ ...team, label: teamLabel(team.key) }))
       .sort((left, right) => right.average - left.average);
-  }, [records]);
+  }, [summary]);
 
-  const urgentRecords = useMemo(() => {
-    return [...records]
-      .filter((record) => record.status !== 'ok' || record.score >= 70)
-      .sort((left, right) => right.score + right.history.length * 4 - (left.score + left.history.length * 4))
-      .slice(0, 6);
-  }, [records]);
+  const urgentRecords = summary?.urgent ?? [];
 
   if (!sessionToken) {
     return <LoginPage onAuthenticate={setSessionToken} />;
@@ -757,7 +759,7 @@ export default function OpsApp() {
               />
             }
           />
-          <Route path="/table" element={<TablePage records={records} />} />
+          <Route path="/table" element={<TablePage recordPage={recordPage} onPageChange={setPage} />} />
           <Route
             path="/analytics"
             element={<AnalyticsPage analytics={analytics} teamSummary={teamSummary} urgentRecords={urgentRecords} />}
