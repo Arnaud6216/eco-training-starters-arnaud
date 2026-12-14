@@ -38,8 +38,54 @@ app.get('/api/dashboard', (_req, res) => {
   });
 });
 
-app.get('/api/records', (_req, res) => {
-  res.json(readJson('data/records.json'));
+type RecordRow = {
+  id: string;
+  team: string;
+  status: string;
+  score: number;
+  history: unknown[];
+};
+
+// US2 - Pagination côté serveur : on n'envoie que les dossiers affichés (10 par page).
+app.get('/api/records', (req, res) => {
+  const records = readJson('data/records.json') as RecordRow[];
+  const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const start = (page - 1) * limit;
+  res.json({ items: records.slice(start, start + limit), total: records.length, page, limit });
+});
+
+// US2 - Les statistiques sont calculées côté serveur : le navigateur n'a plus besoin de toute la liste.
+app.get('/api/records/summary', (_req, res) => {
+  const records = readJson('data/records.json') as RecordRow[];
+  const statusCounts: Record<string, number> = {};
+  const teams: Record<string, { total: number; scoreTotal: number; warningCount: number; reviewCount: number }> = {};
+
+  records.forEach((record) => {
+    statusCounts[record.status] = (statusCounts[record.status] ?? 0) + 1;
+    const team = (teams[record.team] ??= { total: 0, scoreTotal: 0, warningCount: 0, reviewCount: 0 });
+    team.total += 1;
+    team.scoreTotal += record.score;
+    if (record.status === 'warning') team.warningCount += 1;
+    if (record.status === 'review') team.reviewCount += 1;
+  });
+
+  const urgent = records
+    .filter((record) => record.status !== 'ok' || record.score >= 70)
+    .sort((left, right) => right.score + right.history.length * 4 - (left.score + left.history.length * 4))
+    .slice(0, 6);
+
+  res.json({
+    statusCounts,
+    teams: Object.entries(teams).map(([key, team]) => ({
+      key,
+      total: team.total,
+      average: Math.round(team.scoreTotal / team.total),
+      warningCount: team.warningCount,
+      reviewCount: team.reviewCount
+    })),
+    urgent
+  });
 });
 
 app.get('/api/analytics', (_req, res) => {

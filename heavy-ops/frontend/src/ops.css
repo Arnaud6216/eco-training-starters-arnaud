@@ -429,6 +429,28 @@ a {
   cursor: pointer;
 }
 
+.ops-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ops-muted);
+}
+
+.ops-pagination button {
+  padding: 8px 14px;
+  border: 1px solid var(--ops-line);
+  border-radius: 999px;
+  background: var(--ops-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.ops-pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .ops-record-button.selected {
   border-color: rgba(43, 183, 164, 0.4);
   background: rgba(26, 48, 57, 0.94);
