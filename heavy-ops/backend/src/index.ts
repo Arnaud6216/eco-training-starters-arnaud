@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { readFileSync, watch } from 'node:fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..', '..');
@@ -49,6 +49,28 @@ app.get('/api/analytics', (_req, res) => {
 app.get('/api/settings', (_req, res) => {
   const analytics = readJson('data/analytics.json');
   res.json(analytics.settings);
+});
+
+// US1 - Server-Sent Events : le serveur prévient le navigateur quand les données changent,
+// au lieu que le navigateur redemande toutes les données toutes les 5 secondes (polling).
+const eventClients = new Set<express.Response>();
+
+app.get('/api/events', (req, res) => {
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+  res.flushHeaders();
+  eventClients.add(res);
+  req.on('close', () => eventClients.delete(res));
+});
+
+let notifyTimer: NodeJS.Timeout | undefined;
+watch(path.join(projectRoot, 'data'), () => {
+  // Plusieurs événements arrivent pour une seule écriture de fichier : on les regroupe.
+  clearTimeout(notifyTimer);
+  notifyTimer = setTimeout(() => {
+    for (const client of eventClients) {
+      client.write('event: update\ndata: {}\n\n');
+    }
+  }, 300);
 });
 
 app.listen(4100, () => {
