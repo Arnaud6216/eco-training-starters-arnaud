@@ -61,3 +61,21 @@ Baseline GreenIT du 02/11/2026, reprise de `analyse-ecoindex.xlsx`. Elle sera **
 | 4 | Garde-fous d'upload | Poids transféré, CPU serveur |
 | 5 | Pagination | Éléments par appel, poids de la table de données |
 | 6 | Nouvelle mesure et Lighthouse CI | Tous |
+
+## Résultats sur le miroir (14/12/2026)
+
+La baseline du 02/11 avait été prise en mode développement. Elle a été refaite sur le build de production, avec une UF précise : **1 minute sur le tableau de bord**. Le détail est dans `mesures-miroir.md`.
+
+| KPI | Avant (prod) | Après | Écart | Objectif |
+|---|---|---|---|---|
+| GES par UF | 1,74 gCO2e | 1,38 gCO2e | **−20,7 %** | −20 % ✅ |
+| Eau par UF | 2,61 cl | 2,08 cl | **−20,3 %** | −20 % ✅ |
+| EcoIndex | 62,9 (C) | 80,8 (A) | +17,9 pts | ≥ 70 ✅ |
+| Requêtes par UF | 55 | 9 | −84 % | ≤ 25 ✅ |
+| Données par UF | 1 999 Ko | 85 Ko | −96 % | ≤ 1 000 Ko ✅ |
+| Appels API en arrière-plan | 52 par min | 0 | −100 % | 0 ✅ |
+| Réponse « dossiers » | 142,1 Ko | 13,5 Ko | −90 % | ≥ −80 % ✅ |
+| Revalidation à la 2e visite | 0 / 8 | 8 / 8 | — | ≥ 80 % ✅ |
+| Lignes de log (2 chargements) | 12 | 0 | −100 % | −90 % ✅ |
+
+**Budget de −20 % atteint sur le miroir.** Pour le site réel, les objectifs restent des cibles recommandées.

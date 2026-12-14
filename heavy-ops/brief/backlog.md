@@ -1,6 +1,6 @@
 # Backlog v2
 
-*Mis à jour le 14/12/2026 d'après les mesures réelles. Les US sont triées par priorité.*
+*Mis à jour le 14/12/2026 d'après les mesures réelles. Les US sont triées par priorité. Résultats détaillés : `mesures-miroir.md`. Une CI (PR #5) protège les US1 à US3 contre les régressions.*
 
 **Statuts :**
 - ⬜ À faire
@@ -12,10 +12,10 @@
 
 | # | User story | Périmètre | BP | KPI | Priorité | Statut |
 |---|---|---|---|---|---|---|
-| US1 | Arrêter le polling en arrière-plan | Miroir | BP1 | Requêtes API par minute au repos | 9 | ⬜ |
-| US2 | Paginer la liste des dossiers | Miroir | BP2 | Poids de la réponse `/api/records` | 9 | ⬜ |
-| US3 | Mettre en cache les ressources et les API | Miroir | BP3 | % de ressources en cache ou 304 à la 2e visite | 6 | ⬜ |
-| US4 | Des logs serveur sobres | Miroir | BP4 | Lignes de log par minute | 6 | ⬜ (bonus) |
+| US1 | Arrêter le polling en arrière-plan | Miroir | BP1 | Requêtes API par minute au repos : 52 → 0 | 9 | ✅ PR #1 |
+| US2 | Paginer la liste des dossiers | Miroir | BP2 | Réponse « dossiers » : 142 → 13,5 Ko | 9 | ✅ PR #2 |
+| US3 | Mettre en cache les ressources et les API | Miroir | BP3 | Revalidées à la 2e visite : 0/8 → 8/8 | 6 | ✅ PR #3 |
+| US4 | Des logs serveur sobres | Miroir | BP4 | Lignes de log : 12 → 0 pour 2 chargements | 6 | ✅ PR #4 |
 | US5 | Informer avant l'envoi et afficher le CO2 évité | Site réel (maquette miroir possible) | BP5 | Information visible avant envoi | 6 | 📋 |
 | US6 | Charger la publicité après l'essentiel | Site réel | BP6 | Part de la publicité dans le poids | 6 | 📋 |
 | US7 | Ne charger que le code utile | Site réel | BP7 | LCP mobile, JS inutilisé | 6 | 📋 |
