@@ -565,8 +565,8 @@ function SettingsPage({ settings }: { settings: SettingsPayload }) {
           </div>
           <div className="ops-summary-grid compact">
             <article className="ops-summary-card compact">
-              <span>Polling</span>
-              <strong>{settings.pollingMs} ms</strong>
+              <span>Mise a jour</span>
+              <strong>Sur changement (SSE)</strong>
             </article>
             <article className="ops-summary-card compact">
               <span>Auto refresh</span>
@@ -635,23 +635,49 @@ export default function OpsApp() {
       return;
     }
 
-    function loadAll() {
+    // US1 - Plus de polling : les réglages sont chargés une seule fois, les données
+    // seulement au démarrage puis quand le serveur signale un changement (SSE).
+    fetchJson<SettingsPayload>('/api/settings').then(setSettings);
+
+    function loadData() {
       Promise.all([
         fetchJson<DashboardPayload>('/api/dashboard'),
         fetchJson<RecordRow[]>('/api/records'),
-        fetchJson<SettingsPayload>('/api/settings'),
         fetchJson<AnalyticsPayload>('/api/analytics')
-      ]).then(([dashboardPayload, recordPayload, settingsPayload, analyticsPayload]) => {
+      ]).then(([dashboardPayload, recordPayload, analyticsPayload]) => {
         setDashboard(dashboardPayload);
         setRecords(recordPayload);
-        setSettings(settingsPayload);
         setAnalytics(analyticsPayload);
       });
     }
 
-    loadAll();
-    const timer = window.setInterval(loadAll, 5000);
-    return () => window.clearInterval(timer);
+    let pendingUpdate = false;
+
+    function onServerUpdate() {
+      // Onglet caché : on attend que l'utilisateur revienne pour recharger.
+      if (document.hidden) {
+        pendingUpdate = true;
+        return;
+      }
+      loadData();
+    }
+
+    function onVisibilityChange() {
+      if (!document.hidden && pendingUpdate) {
+        pendingUpdate = false;
+        loadData();
+      }
+    }
+
+    loadData();
+    const events = new EventSource('/api/events');
+    events.addEventListener('update', onServerUpdate);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      events.close();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [sessionToken]);
 
   const statusSummary = useMemo<StatusSnapshot[]>(() => {
