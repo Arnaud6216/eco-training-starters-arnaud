@@ -7,20 +7,46 @@ import { readFileSync, watch } from 'node:fs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..', '..');
 
+// US3 - Les fichiers JSON sont lus une seule fois puis gardés en mémoire.
+// Le cache est vidé quand un fichier de data/ change (voir watch plus bas).
+const jsonCache = new Map<string, unknown>();
+// Date de la dernière modification des données : stable tant que rien ne change, donc ETag stable.
+let dataUpdatedAt = new Date().toISOString();
+
 function readJson(relativePath: string) {
-  return JSON.parse(readFileSync(path.join(projectRoot, relativePath), 'utf8'));
+  if (!jsonCache.has(relativePath)) {
+    jsonCache.set(relativePath, JSON.parse(readFileSync(path.join(projectRoot, relativePath), 'utf8')));
+  }
+  return jsonCache.get(relativePath) as any;
 }
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use((req, _res, next) => {
-  console.log('[ops-api] ' + req.method + ' ' + req.url);
+// US4 - Logs sobres : par défaut, seules les erreurs et les requêtes lentes (> 500 ms) sont écrites.
+// LOG_LEVEL=debug réactive le journal complet, utile en développement.
+const LOG_LEVEL = process.env.LOG_LEVEL ?? 'warn';
+const SLOW_REQUEST_MS = 500;
+
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - startedAt;
+    // Le flux SSE reste ouvert longtemps : ce n'est pas une requête lente.
+    if (req.path === '/api/events') return;
+    if (LOG_LEVEL === 'debug' || res.statusCode >= 500 || duration > SLOW_REQUEST_MS) {
+      console.log('[ops-api] ' + req.method + ' ' + req.url + ' ' + res.statusCode + ' ' + duration + 'ms');
+    }
+  });
   next();
 });
-app.use('/assets', express.static(path.join(projectRoot, 'assets'), { maxAge: 0 }));
-app.use((_req, res, next) => {
-  res.setHeader('Cache-Control', 'no-store');
+// US3 - Fichiers statiques : gardés 7 jours en cache par le navigateur (ETag pour revalider ensuite).
+app.use('/assets', express.static(path.join(projectRoot, 'assets'), { maxAge: '7d' }));
+// US3 - API : plus de no-store. Le navigateur revalide avec l'ETag ; si rien n'a changé,
+// le serveur répond 304 sans renvoyer les données.
+app.set('etag', 'strong');
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-cache');
   next();
 });
 
@@ -34,7 +60,7 @@ app.get('/api/dashboard', (_req, res) => {
     summary: analytics.summary,
     charts: analytics.charts,
     logs: analytics.logs.slice(0, 20),
-    generatedAt: new Date().toISOString()
+    generatedAt: dataUpdatedAt
   });
 });
 
@@ -111,6 +137,8 @@ app.get('/api/events', (req, res) => {
 let notifyTimer: NodeJS.Timeout | undefined;
 watch(path.join(projectRoot, 'data'), () => {
   // Plusieurs événements arrivent pour une seule écriture de fichier : on les regroupe.
+  jsonCache.clear();
+  dataUpdatedAt = new Date().toISOString();
   clearTimeout(notifyTimer);
   notifyTimer = setTimeout(() => {
     for (const client of eventClients) {
