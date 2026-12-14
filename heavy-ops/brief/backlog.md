@@ -1,57 +1,127 @@
-## User story 1 : Éco-guidage et transparence sur les modes de compression (Pré-traitement)
+# Backlog v2
 
-- **Contexte :** En tant qu'utilisateur sur le point de compresser un document, je veux visualiser le bénéfice écologique estimé de chaque niveau de compression (gain de données, émissions évitées), afin de choisir l'option la plus sobre adaptée à mon besoin sans dégrader inutilement mon fichier.
-- **Objectif :** Guider au moins 60% des utilisateurs vers le mode de compression éco-responsable grâce à un affichage comparatif clair de l'impact écologique des options.
-- **Bonne pratique d'éco-conception ciblée :** _Le service numérique indique-t-il à l'utilisateur que l'utilisation d'une fonctionnalité a des impacts environnementaux importants ?_ (RGESN 4.12).
-- **KPI associé :** Taux de sélection du mode sobre éco-recommandé (%).
-- **Repo ou écran concerné :** `heavy-ops/frontend` (composant de sélection du niveau de compression / panneau d'options).
-- **Critère de réussite :** Chaque profil (Faible, Recommandé, Extrême) affiche son estimation de gain en données et son impact environnemental, avec une mise en avant par défaut de l'option sobre optimale.
-- **Niveau de priorité :** Haute.
+*Mis à jour le 14/12/2026 d'après les mesures réelles. Les US sont triées par priorité.*
 
----
+**Statuts :**
+- ⬜ À faire
+- 🔄 En cours
+- ✅ Fait
+- 📋 Recommandation : site réel, non implémentable
 
-## User story 2 : Bilan d'impact et restitution des ressources économisées (Post-traitement)
+**Priorité** = impact × faisabilité, chacun noté de 1 à 3 (voir `acv-simplifiee.md`).
 
-- **Contexte :** En tant qu'utilisateur ayant compressé mon document, je veux recevoir un bilan clair de la réduction de poids (Mo) et de l'empreinte carbone évitée lors des futurs transferts et stockages, afin de valoriser ma démarche de sobriété et de prendre conscience de l'impact de mes fichiers numériques.
-- **Objectif :** Restituer un rapport d'impact visuel et pédagogique sur 100% des fichiers compressés téléchargés.
-- **Bonne pratique d'éco-conception ciblée :** _Le service numérique fournit-il à l'utilisateur un moyen de contrôle sur ses usages afin de suivre et de réduire les impacts environnementaux associés ?_ (RGESN 4.15).
-- **KPI associé :** Score de compréhension de l'impact par les utilisateurs et taux de clics sur le bouton d'effacement immédiat.
-- **Repo ou écran concerné :** `heavy-ops/frontend` (écran de confirmation et de téléchargement du fichier traité).
-- **Critère de réussite :** L'écran de téléchargement affiche une carte d'impact lisible avec : % de réduction de poids, gCO2e estimés épargnés lors d'envois futurs, et un bouton « Supprimer définitivement mon fichier du serveur maintenant ».
-- **Niveau de priorité :** Haute.
-
----
-
-## User story 3 : Purge automatique immédiate et rétention minimale des données
-
-- **Contexte :** En tant qu'administrateur système et éco-concepteur, je veux que les fichiers uploadés et compressés soient purgés dès leur téléchargement par l'utilisateur ou après un délai d'inactivité de 60 minutes, afin de ne pas saturer inutilement les disques des serveurs et d'éliminer la consommation énergétique liée au stockage persistant.
-- **Objectif :** Atteindre 0 fichier orphelin conservé au-delà de 1 heure et réduire l'empreinte disque temporaire moyenne de 80%.
-- **Bonne pratique d'éco-conception ciblée :** _Le service numérique met-il en place des durées de conservation sur les données et documents en vue de leur suppression ou archivage passé ce délai ?_ (RWEB 0079 / RGESN 7.2).
-- **KPI associé :** Volume total de stockage consommé par les fichiers temporaires sur disque serveur (Go).
-- **Repo ou écran concerné :** `heavy-ops/backend` (service de gestion des uploads, contrôleur de fichiers et tâche planifiée de purge automatique).
-- **Critère de réussite :** Tout fichier téléchargé est supprimé immédiatement du disque ; tout fichier non réclamé sous 60 minutes est automatiquement détruit sans archivage permanent.
-- **Niveau de priorité :** Haute.
+| # | User story | Périmètre | BP | KPI | Priorité | Statut |
+|---|---|---|---|---|---|---|
+| US1 | Arrêter le polling en arrière-plan | Miroir | BP1 | Requêtes API par minute au repos | 9 | ⬜ |
+| US2 | Paginer la liste des dossiers | Miroir | BP2 | Poids de la réponse `/api/records` | 9 | ⬜ |
+| US3 | Mettre en cache les ressources et les API | Miroir | BP3 | % de ressources en cache ou 304 à la 2e visite | 6 | ⬜ |
+| US4 | Des logs serveur sobres | Miroir | BP4 | Lignes de log par minute | 6 | ⬜ (bonus) |
+| US5 | Informer avant l'envoi et afficher le CO2 évité | Site réel (maquette miroir possible) | BP5 | Information visible avant envoi | 6 | 📋 |
+| US6 | Charger la publicité après l'essentiel | Site réel | BP6 | Part de la publicité dans le poids | 6 | 📋 |
+| US7 | Ne charger que le code utile | Site réel | BP7 | LCP mobile, JS inutilisé | 6 | 📋 |
 
 ---
 
-## User story 4 : Modernisation de la stack front-end et suppression du code mort (jQuery / Tippy)
+## US1 : Arrêter le polling en arrière-plan
 
-- **Contexte :** En tant qu'utilisateur sur terminal mobile ou ordinateur à puissance modeste, je veux que l'interface se charge en moins de 1,5 seconde, afin d'accéder au service de manière réactive sans surcharger mon processeur ni gaspiller de forfait données.
-- **Objectif :** Réduire la taille du bundle JavaScript initial sous 500 Ko et supprimer les librairies obsolètes.
-- **Bonne pratique d'éco-conception ciblée :** _Limiter le nombre de CSS / Choisir les technologies les plus adaptées / Minifier les fichiers CSS, JavaScript, HTML et SVG_ (RWEB 0035 / RWEB 0067 / RWEB 0077).
-- **KPI associé :** Poids total des ressources JS transférées au chargement (Ko) et Largest Contentful Paint (LCP < 1,5 s).
-- **Repo ou écran concerné :** `heavy-ops/frontend` (dépendances du projet, configuration Vite, suppression de jQuery/Tippy au profit d'outils natifs légers).
-- **Critère de réussite :** Poids du bundle JavaScript réduit d'au moins 40%, First Contentful Paint < 1 s et absence totale de dépendances legacy inutilisées.
-- **Niveau de priorité :** Haute.
+- **En tant que** utilisateur du tableau de bord, **je veux** que la page ne recharge pas toutes les données toutes les 5 secondes **afin de** ne pas consommer réseau, batterie et serveur pour rien.
+- **Constat :** `OpsApp.tsx` appelle 4 API (`dashboard`, `records`, `settings`, `analytics`) toutes les 5 s, soit **48 requêtes par minute**, même onglet caché.
+- **Bonne pratique :** BP1, limiter les requêtes HTTP (RWEB).
+- **KPI :** requêtes `/api/*` sur 60 s au repos : 48 → **0**.
+- **Critères d'acceptation :**
+  - Aucun appel quand l'onglet est caché.
+  - Les données se mettent à jour seulement quand le serveur signale un changement (SSE) ou quand l'utilisateur le demande.
+  - Les réglages (`settings`) ne sont chargés qu'une fois.
+- **Test :** onglet Réseau, 60 s sans action, capture avant et après.
+- **Livraison :** branche `perf/stop-polling`, PR 1 vers `dev`.
+
+## US2 : Paginer la liste des dossiers
+
+- **En tant que** utilisateur, **je veux** ne recevoir que les dossiers affichés **afin de** charger la page plus vite, avec moins de données.
+- **Constat :** `/api/records` renvoie tout le fichier `records.json`. L'écran n'affiche que 18 lignes. Les compteurs sont calculés dans le navigateur à partir de toute la liste.
+- **Bonne pratique :** BP2, paginer côté serveur (RWEB).
+- **KPI :** poids de la réponse `/api/records` : **−80 % minimum**.
+- **Critères d'acceptation :**
+  - `GET /api/records?page=1&limit=10` renvoie 10 éléments et le nombre total.
+  - Un endpoint de synthèse renvoie les compteurs calculés côté serveur.
+  - L'écran garde les mêmes informations.
+- **Test :** `curl -s "http://localhost:4100/api/records?page=1" | wc -c`, avant et après. Mesure GreenIT de l'écran.
+- **Livraison :** branche `perf/pagination`, PR 2 vers `dev`.
+
+## US3 : Mettre en cache les ressources et les API
+
+- **En tant que** utilisateur qui revient sur l'outil, **je veux** ne pas retélécharger ce qui n'a pas changé **afin de** gagner du temps et des données.
+- **Constat :** le backend force `Cache-Control: no-store` partout et `maxAge: 0` sur les fichiers statiques. Il relit les JSON sur le disque à chaque requête. iLovePDF a un problème du même ordre : un cache de 4 jours seulement.
+- **Bonne pratique :** BP3, mettre en cache (RWEB).
+- **KPI :** part des ressources servies depuis le cache ou en 304 à la 2e visite : **≥ 80 %**.
+- **Critères d'acceptation :**
+  - Fichiers statiques : cache long (1 an si le nom est versionné).
+  - API : validation par ETag, avec une réponse 304 si rien n'a changé.
+  - JSON lus une seule fois en mémoire.
+- **Test :** onglet Réseau, recharger la page. Audit Lighthouse du cache.
+- **Livraison :** branche `perf/http-cache`, PR 3 vers `dev`.
+
+## US4 : Des logs serveur sobres *(bonus)*
+
+- **En tant que** responsable de l'exploitation, **je veux** ne journaliser que l'utile **afin de** réduire le stockage et le traitement des logs.
+- **Constat :** une ligne de log pour chaque requête.
+- **Bonne pratique :** BP4, limiter les logs (RWEB, RGESN).
+- **KPI :** lignes de log par minute en fonctionnement normal : **−90 %**.
+- **Critères d'acceptation :**
+  - Seules les erreurs et les requêtes lentes (> 500 ms) sont journalisées.
+  - Le niveau est réglable par la variable `LOG_LEVEL`.
+- **Test :** compter les lignes de la console sur 60 s.
+- **Livraison :** branche `perf/sober-logs`, PR 4 vers `dev`.
+
+## US5 : Informer avant l'envoi et afficher le CO2 évité 📋
+
+- **En tant que** utilisateur d'iLovePDF, **je veux** savoir avant d'envoyer mon fichier combien je peux gagner **afin de** ne pas lancer une compression inutile, et de choisir le bon niveau.
+- **Constat :**
+  - Le gain mesuré va de −21 % (notice déjà optimisée) à −95 % (PDF avec photo). Rien n'est indiqué avant l'envoi.
+  - Le gain en Mo est affiché après la compression (**déjà en place**), mais pas le CO2.
+- **Bonne pratique :** BP5, informer l'utilisateur de l'impact (RGESN).
+- **KPI :** information visible avant l'envoi (oui ou non). Part des compressions lancées pour un gain inférieur à 5 %.
+- **Critères d'acceptation :**
+  - Le gain typique est affiché sous chaque niveau.
+  - Une alerte « fichier déjà léger » apparaît.
+  - Les gCO2e évités sont affichés sur la page de résultat.
+- **Test :** revue de l'interface, test utilisateur à 5 personnes.
+
+## US6 : Charger la publicité après l'essentiel 📋
+
+- **En tant que** utilisateur d'iLovePDF, **je veux** que l'outil s'affiche avant la publicité **afin de** compresser mon fichier sans attendre ni télécharger 2,5 Mo de publicité.
+- **Constat :** la publicité et les traceurs représentent 56 % du poids du parcours. Avec eux, la note passe de C à D. Google Tag Manager est chargé avant le consentement.
+- **Bonne pratique :** BP6, limiter les services tiers (RWEB).
+- **KPI :** part de la publicité et des traceurs dans le poids : 56 % → **≤ 25 %**.
+- **Critères d'acceptation :**
+  - Publicité chargée après l'action principale.
+  - Aucun traceur avant le consentement.
+  - Un seul outil d'audience.
+- **Test :** GreenIT avec et sans bloqueur.
+
+## US7 : Ne charger que le code utile 📋
+
+- **En tant que** utilisateur sur un vieux smartphone, **je veux** que la page s'affiche vite **afin de** pouvoir utiliser le service sans changer d'appareil.
+- **Constat :**
+  - 324 Kio de JS inutilisé.
+  - 3 polyfills qui bloquent l'affichage.
+  - pdf.js (230 Ko) chargé pour une miniature.
+  - Contenu principal affiché en 6 s sur mobile.
+- **Bonne pratique :** BP7, supprimer le code inutile et charger les scripts de façon asynchrone (RWEB).
+- **KPI :** LCP mobile 6 s → **≤ 2,5 s**. JS inutilisé 324 → **≤ 100 Kio**.
+- **Critères d'acceptation :**
+  - Polyfills chargés seulement pour les vieux navigateurs.
+  - Code découpé par page.
+  - Pas de pdf.js pour la miniature.
+- **Test :** Lighthouse mobile.
 
 ---
 
-## User story 5 : Quotas d'usage et garde-fous anti-saturation des serveurs
+## US retirées de la v1
 
-- **Contexte :** En tant que responsable d'infrastructure, je veux plafonner la taille des fichiers uploadables à 50 Mo et limiter les traitements anonymes à 5 conversions par jour, afin d'empêcher les abus, le scraping sauvage et d'éviter de surdimensionner les serveurs pour absorber des pics de charge évitables.
-- **Objectif :** Plafonner la charge CPU instantanée des serveurs sous un seuil nominal de 70% et éviter les traitements disproportionnés.
-- **Bonne pratique d'éco-conception ciblée :** _Le service numérique informe-t-il l’utilisateur, avant le transfert, des poids et formats de fichier attendus ?_ (RGESN 4.11 / RWEB 0002).
-- **KPI associé :** Pic maximal d'utilisation CPU serveur (%) et nombre de requêtes rejetées en amont.
-- **Repo ou écran concerné :** `heavy-ops/backend` (middleware de validation de taille multipart et gestionnaire de rate-limiting par IP/compte).
-- **Critère de réussite :** Les fichiers dépassant 50 Mo sont refusés dès l'analyse des en-têtes HTTP (avant transfert complet), avec un message pédagogique expliquant la politique de sobriété.
-- **Niveau de priorité :** Moyenne.
+| US v1 | Raison du retrait |
+|---|---|
+| Purge des fichiers à 60 min et bouton de suppression | **Déjà en place** sur iLovePDF : suppression sous 2 h et bouton « Supprimer maintenant » |
+| Quotas : 50 Mo et 5 compressions par jour | **Déjà en place** : 2 fichiers et 200 Mo en gratuit, premium au-delà |
+| Bilan d'impact après compression | **Partiellement en place** (gain en Mo). Le CO2 est intégré à l'US5 |
+| Modernisation jQuery / Tippy | Remplacée par l'US7, basée sur les mesures Lighthouse |
