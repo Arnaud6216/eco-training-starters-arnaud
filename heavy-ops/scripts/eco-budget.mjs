@@ -27,14 +27,14 @@ function size(url, headers = {}) {
   });
 }
 
-// BP2 - Pagination : une page de dossiers reste légère.
+// BP2 (RWEB0013, RWEB0017) - Pagination : une page de dossiers reste légère.
 const records = await size('/api/records?page=1&limit=10');
 check('BP2 /api/records paginé ≤ 15 Ko', records.bytes <= 15 * 1024, (records.bytes / 1024).toFixed(1) + ' Ko');
 
 const summary = await size('/api/records/summary');
 check('BP2 /api/records/summary ≤ 10 Ko', summary.bytes <= 10 * 1024, (summary.bytes / 1024).toFixed(1) + ' Ko');
 
-// BP3 - Cache : plus de no-store, et revalidation par ETag (réponse 304 sans données).
+// BP3 (RWEB0074, RWEB0075, RWEB0072) - Cache : plus de no-store, et revalidation par ETag (réponse 304 sans données).
 check('BP3 pas de Cache-Control no-store sur l\'API', !String(records.cache).includes('no-store'), String(records.cache));
 const revalidated = await size('/api/records?page=1&limit=10', { 'If-None-Match': records.etag ?? '' });
 check('BP3 revalidation ETag → 304', revalidated.status === 304, 'statut ' + revalidated.status);
@@ -43,7 +43,7 @@ const dashboard = await size('/api/dashboard');
 const dashboardAgain = await size('/api/dashboard', { 'If-None-Match': dashboard.etag ?? '' });
 check('BP3 /api/dashboard stable → 304', dashboardAgain.status === 304, 'statut ' + dashboardAgain.status);
 
-// BP1 - Pas de polling : aucun setInterval dans le front.
+// BP1 (RWEB0021, RWEB0047) - Pas de polling : aucun setInterval dans le front.
 const appSource = readFileSync(path.join(process.cwd(), 'frontend', 'src', 'OpsApp.tsx'), 'utf8');
 check('BP1 aucun setInterval (polling) dans le front', !appSource.includes('setInterval('), appSource.includes('setInterval(') ? 'setInterval trouvé' : 'ok');
 
