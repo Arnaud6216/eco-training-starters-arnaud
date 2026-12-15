@@ -28,27 +28,27 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <p>Dossier projet : appliquer une démarche d'éco-conception pour réduire l'empreinte environnementale d'un service numérique.</p>
 <p>Arnaud Guevaer · Décembre 2026 · Repo : github.com/Arnaud6216/eco-training-starters-arnaud (dossier <code>heavy-ops</code>)</p>
 <h2 id="sommaire">Sommaire</h2>
-<ol><li>Résumé exécutif</li><li>Contexte et parties prenantes</li><li>ACV simplifiée</li><li>Cadrage et budget environnemental</li><li>Référentiel projet</li><li>Optimisations réalisées sur le miroir heavy-ops</li><li>Mesure et analyse</li><li>Conclusion et suite</li><li>Annexes</li></ol>
+<ol><li>Résumé</li><li>Contexte et parties prenantes</li><li>ACV simplifiée</li><li>Cadrage et budget environnemental</li><li>Référentiel projet</li><li>Optimisations réalisées sur le repo miroir heavy-ops</li><li>Mesure et analyse</li><li>Conclusion et suite</li><li>Annexes</li></ol>
 <h2 id="1-r-sum-ex-cutif">1. Résumé exécutif</h2>
-<p><strong>Service étudié.</strong> iLovePDF est un outil web de traitement de PDF, avec environ 270,8 millions de visites par mois (Similarweb, novembre 2026). On étudie l'outil « Compresser PDF ». Je n'ai pas accès à son code. Le site réel est donc <strong>mesuré de l'extérieur</strong>, et les optimisations sont <strong>implémentées et mesurées sur un repo miroir</strong>, heavy-ops, un tableau de bord SaaS qui présente des défauts du même type.</p>
-<p><strong>Unité fonctionnelle.</strong> Permettre à 1 utilisateur d'envoyer un PDF courant (de moins de 1 Mo à environ 15 Mo), de le compresser, puis de télécharger le PDF allégé, sur ordinateur ou sur mobile.</p>
+<p>iLovePDF est un outil web de traitement de PDF, avec environ 270,8 millions de visites par mois (source : Similarweb, novembre 2026). On étudie l'outil « Compresser PDF ». Je n'ai pas accès à son code. Le site réel est donc <strong>mesuré de l'extérieur</strong>, et les optimisations sont <strong>implémentées et mesurées sur un repo miroir</strong>, heavy-ops, un tableau de bord SaaS qui présente des défauts du même type.</p>
+<p><strong>Unité fonctionnelle :</strong> Permettre à 1 utilisateur d'envoyer un fichier PDF, de le compresser, puis de télécharger le PDF allégé, sur ordinateur ou sur mobile.</p>
 <p><strong>Impacts majeurs mesurés sur le site réel :</strong></p>
 <ul><li>Parcours de 4 pages : 4,4 Mo, 208 requêtes, <strong>EcoIndex D (50,8)</strong>, <strong>7,94 gCO2e et 11,9 cl d'eau par compression</strong>. Cela représente environ <strong>3 900 tCO2e par an</strong>, avec l'hypothèse que 15 % des visites servent à compresser un PDF.</li><li><strong>La publicité et les traceurs représentent 56 % du poids du parcours.</strong> Avec eux, la page de compression passe de la note C à D.</li><li><strong>324 Kio de JavaScript inutilisé</strong> sur la page de compression. 3 polyfills bloquent l'affichage : le contenu principal met 6 s à s'afficher sur mobile.</li><li><strong>La taille du PDF change tout.</strong> Pour un fichier de 15 Mo, le PDF représente 85 % des données. Pour un fichier de 668 Ko, ce sont les pages du site qui en représentent 85 %. Le gain de compression va de −21 % à −95 % selon le fichier, et <strong>l'utilisateur ne peut pas le deviner avant d'essayer</strong>.</li></ul>
 <p><strong>Décisions prises :</strong></p>
-<ul><li>Ne pas présenter comme proposition ce qu'iLovePDF fait déjà : suppression des fichiers sous 2 h, limites d'usage, gain affiché après compression, code minifié.</li><li><strong>Site réel :</strong> 3 recommandations chiffrées :<ul><li>charger la publicité après l'action principale, sans la supprimer, car elle finance le service gratuit ;</li><li>ne charger que le code utile ;</li><li>informer l'utilisateur avant l'envoi.</li></ul></li><li><strong>Miroir :</strong> 4 optimisations implémentées, une PR chacune, plus une CI d'éco-conception qui bloque les régressions.</li></ul>
-<p><strong>Gains obtenus sur le miroir</strong>, pour une UF « 1 minute sur le tableau de bord » :</p>
+<ul><li>Ne pas présenter comme proposition ce qu'iLovePDF fait déjà : suppression des fichiers sous 2 h, limites d'usage, gain affiché après compression, code minifié.</li><li><strong>Site réel :</strong> 3 recommandations chiffrées :<ul><li>charger la publicité après l'action principale, sans la supprimer, car elle finance le service gratuit ;</li><li>ne charger que le code utile ;</li><li>informer l'utilisateur avant l'envoi.</li></ul></li><li><strong>Repo miroir :</strong> 4 optimisations implémentées, une PR chacune, plus une CI d'éco-conception qui bloque les régressions.</li></ul>
+<p><strong>Gains obtenus sur le repo miroir</strong>, pour une UF « 1 minute sur le tableau de bord » :</p>
 <ul><li><strong>GES −20,7 %</strong> (1,74 → 1,38 gCO2e) et <strong>eau −20,3 %</strong> : <strong>le budget de −20 % est atteint</strong> ;</li><li>données transférées <strong>−96 %</strong> (1 999 → 85 Ko) ;</li><li>EcoIndex <strong>C → A</strong> (62,9 → 80,8) ;</li><li>appels API en arrière-plan <strong>52 par minute → 0</strong>.</li></ul>
 <h2 id="2-contexte-et-parties-prenantes">2. Contexte et parties prenantes</h2>
-<h3 id="2-1-le-service-et-le-r-le-du-miroir">2.1 Le service et le rôle du miroir</h3>
+<h3 id="2-1-le-service-et-le-r-le-du-repo-miroir">2.1 Le service et le rôle du repo miroir</h3>
 <p>iLovePDF propose une vingtaine d'outils PDF. Ses usagers sont des particuliers (documents administratifs) et des professionnels. L'hébergement déclaré est OVHcloud, avec Cloudflare en CDN.</p>
 <p>N'ayant pas accès au code, j'ai séparé deux périmètres :</p>
 <table>
 <thead><tr><th scope="col">Périmètre</th><th scope="col">Ce qu'on y fait</th><th scope="col">Statut des propositions</th></tr></thead>
 <tbody>
 <tr><td><strong>Site réel</strong> (iLovePDF)</td><td>Mesures GreenIT et Lighthouse, tests de compression, analyse</td><td>Recommandations chiffrées</td></tr>
-<tr><td><strong>Miroir</strong> (heavy-ops)</td><td>Mesures avant et après, implémentation, PR, CI</td><td>Optimisations réalisées et mesurées</td></tr>
+<tr><td><strong>Repo miroir</strong> (heavy-ops)</td><td>Mesures avant et après, implémentation, PR, CI</td><td>Optimisations réalisées et mesurées</td></tr>
 </tbody></table>
-<p>Le miroir <strong>ne reproduit pas iLovePDF à l'identique</strong> : il n'a ni envoi de fichier ni compression. Ses défauts (polling, absence de pagination, pas de cache, logs bavards) sont <strong>du même type</strong> que ceux d'un service à fort trafic : requêtes inutiles, données envoyées en trop, données gardées côté serveur. Ils n'ont pas été observés sur iLovePDF.</p>
+<p>Le repo miroir <strong>ne reproduit pas iLovePDF à l'identique</strong> : il n'a ni envoi de fichier ni compression. Ses défauts (polling, absence de pagination, pas de cache, logs bavards) sont <strong>du même type</strong> que ceux d'un service à fort trafic : requêtes inutiles, données envoyées en trop, données gardées côté serveur. Ils n'ont pas été observés sur iLovePDF.</p>
 <h3 id="2-2-ce-qui-est-d-j-en-place-sur-ilovepdf">2.2 Ce qui est déjà en place sur iLovePDF</h3>
 <table>
 <thead><tr><th scope="col">Point</th><th scope="col">Constat (14/12/2026)</th></tr></thead>
@@ -60,8 +60,8 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td>Polices</td><td>Hébergées sur le site, sans service externe</td></tr>
 </tbody></table>
 <p>Ma première version du cadrage contenait 4 affirmations fausses et 1 partiellement fausse (bundle non minifié, polling sur iLovePDF, fichiers non purgés, pas de limites d'usage, aucune information sur les Mo économisés). Je les ai corrigées après mesure.</p>
-<h3 id="2-3-parties-prenantes-et-maturit">2.3 Parties prenantes et maturité</h3>
-<p>La maturité est <strong>estimée de l'extérieur</strong>, à partir de signaux observables.</p>
+<h3 id="2-3-parties-prenantes-et-maturit-en-co-conception">2.3 Parties prenantes et maturité en éco-conception</h3>
+<p>La maturité indique <strong>à quel point chaque acteur prend déjà en compte l'environnement</strong> dans ses choix : faible (le sujet n'est pas pris en compte), moyenne (quelques bonnes pratiques, sans démarche suivie), bonne (pratiques en place et visibles). Elle est <strong>estimée de l'extérieur</strong>, à partir de signaux observables.</p>
 <table>
 <thead><tr><th scope="col">Partie prenante</th><th scope="col">Maturité estimée</th><th scope="col">Signaux observés</th><th scope="col">Contrainte principale</th></tr></thead>
 <tbody>
@@ -74,10 +74,10 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 </tbody></table>
 <h2 id="3-acv-simplifi-e">3. ACV simplifiée</h2>
 <h3 id="3-1-m-thode">3.1 Méthode</h3>
-<p>ACV simplifiée de type <em>screening</em> :</p>
+<p>ACV simplifiée : une évaluation rapide, qui sert à repérer les principaux points d'impact (les « points chauds ») plutôt qu'à calculer une empreinte exacte. Concrètement :</p>
 <ul><li>la phase d'usage est <strong>chiffrée</strong> à partir de mesures réelles : GreenIT-Analysis, Lighthouse, tests de compression ;</li><li>les autres phases sont <strong>estimées</strong> à partir de l'étude ADEME-Arcep et de raisonnements explicités.</li></ul>
-<p>Le but est de <strong>prioriser</strong>, pas de produire un chiffre absolu.</p>
-<p><strong>Flux de référence :</strong> environ 40,6 millions de compressions par mois, soit environ 56 400 par heure. Calcul : 270,8 M visites (Similarweb) × 15 % (hypothèse, testée entre 10 et 20 %).</p>
+<p>Le but est donc de <strong>prioriser les actions</strong>, pas de produire un chiffre absolu.</p>
+<p><strong>Flux de référence :</strong> environ 40,6 millions de compressions par mois, soit environ 56 400 par heure. Calcul : 270,8 M visites (source : Similarweb) × 15 % (hypothèse, testée entre 10 et 20 %).</p>
 <p><strong>Frontières :</strong></p>
 <ul><li><strong>Inclus :</strong> appareil de l'utilisateur pendant les 4 pages, réseau (box, opérateur, Cloudflare), serveurs (web, compression, stockage 2 h), services tiers chargés par la page, envoi et téléchargement du PDF.</li><li><strong>Exclus :</strong> autres outils, applications natives, usage du PDF après téléchargement.</li></ul>
 <h3 id="3-2-donn-es-et-limites">3.2 Données et limites</h3>
@@ -92,7 +92,7 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td>Part des visites qui compressent</td><td>15 %</td><td>Hypothèse</td></tr>
 <tr><td>Compression d'un PDF de 14,69 Mo</td><td>−21 % / −25 % / −26 %</td><td>Mesuré</td></tr>
 <tr><td>Compression d'un PDF de 668 Ko</td><td>−27 % / −81 % / −95 %</td><td>Mesuré</td></tr>
-<tr><td>Répartition du numérique en France</td><td>Appareils 50 %, serveurs 46 %, réseaux 4 %</td><td>ADEME-Arcep, mise à jour de 2025</td></tr>
+<tr><td>Répartition du numérique en France</td><td>Terminaux 50 %, centres de données 46 %, réseaux 4 %</td><td>ADEME-Arcep, mise à jour de 2025</td></tr>
 </tbody></table>
 <p><strong>Limites :</strong></p>
 <ul><li>L'EcoIndex ne couvre que les pages : ni le calcul de compression, ni le transfert du PDF.</li><li>La répartition ADEME-Arcep vaut pour tout le numérique français.</li><li>L'infrastructure d'iLovePDF est inconnue.</li></ul>
@@ -106,7 +106,7 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td><strong>Part du fichier / part des pages</strong></td><td><strong>85 % / 15 %</strong></td><td><strong>15 % / 85 %</strong></td></tr>
 </tbody></table>
 <p>Pour un petit PDF, la publicité seule pèse 3 fois plus que le fichier envoyé et reçu.</p>
-<h3 id="3-4-r-sultats-par-phase-et-par-tiers">3.4 Résultats par phase et par tiers</h3>
+<h3 id="3-4-r-sultats-par-phase-du-cycle-de-vie-et-par-quipement">3.4 Résultats par phase du cycle de vie et par équipement</h3>
 <p>Niveau : ●●● fort, ●● moyen, ● faible.</p>
 <table>
 <thead><tr><th scope="col">Phase</th><th scope="col">Appareil</th><th scope="col">Réseau</th><th scope="col">Serveurs</th></tr></thead>
@@ -116,7 +116,7 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td>Usage</td><td>●● 4 min par visite, JS inutile (GTM 157 ms, pdf.js)</td><td>●● Proportionnel aux Mo</td><td>●●● Calcul de compression, <strong>estimé, non mesuré</strong></td></tr>
 <tr><td>Fin de vie</td><td>●● Déchet électronique si renouvellement anticipé</td><td>●</td><td>● Fichiers supprimés sous 2 h (déjà en place)</td></tr>
 </tbody></table>
-<p>Ordre de grandeur par tiers, en appliquant la répartition ADEME-Arcep aux 7,94 g des pages : environ 4,0 g pour les appareils, 3,7 g pour les serveurs et 0,3 g pour les réseaux par compression. Le calcul de compression s'y ajoute, donc la part des serveurs est sans doute plus élevée pour iLovePDF.</p>
+<p>Ordre de grandeur par équipement, en appliquant la répartition ADEME-Arcep aux 7,94 g des pages : environ 4,0 g pour les appareils, 3,7 g pour les serveurs et 0,3 g pour les réseaux par compression. Le calcul de compression s'y ajoute, donc la part des serveurs est sans doute plus élevée pour iLovePDF.</p>
 <h3 id="3-5-r-sultats-par-composant-de-la-page">3.5 Résultats par composant de la page</h3>
 <table>
 <thead><tr><th scope="col">Composant</th><th scope="col">Poids</th><th scope="col">Problème</th></tr></thead>
@@ -128,27 +128,29 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td>Polyfills es5, es6 et es7-shim</td><td>≈ 30 Ko</td><td>Retardent l'affichage d'environ 0,9 s</td></tr>
 <tr><td>Cache des fichiers statiques</td><td>4 jours</td><td>85 Ko retéléchargés à chaque retour</td></tr>
 </tbody></table>
-<figure><img src="../annexes/greenit-ilovepdf/sans-bloqueur-2-compresser.png" alt="Mesure GreenIT de la page Compresser PDF sans bloqueur : EcoIndex 49,57, note D, 59 requêtes, 1 350 Ko, 759 éléments de DOM, 2,01 gCO2e, 3,01 cl d&#x27;eau. Une bannière publicitaire « Cliquez ici pour télécharger » est visible sous le bouton."><figcaption>Figure 1. Page « Compresser PDF » sans bloqueur : note D, 59 requêtes, 1 350 Ko.</figcaption></figure>
-<figure><img src="../annexes/greenit-ilovepdf/avec-bloqueur-2-compresser.png" alt="Mesure GreenIT de la même page avec bloqueur de publicité : EcoIndex 69,97, note C, 22 requêtes, 484 Ko, 529 éléments de DOM, 1,60 gCO2e, 2,40 cl d&#x27;eau."><figcaption>Figure 2. Même page avec bloqueur : note C, 22 requêtes, 484 Ko. La publicité représente 64 % du poids.</figcaption></figure>
+<figure><img src="../annexes/greenit-ilovepdf/sans-bloqueur-2-compresser.png" alt="Mesure GreenIT de la page Compresser PDF sans bloqueur : EcoIndex 49,57, note D, 59 requêtes, 1 350 Ko, 759 éléments de DOM, 2,01 gCO2e, 3,01 cl d&#x27;eau. Une bannière publicitaire « Cliquez ici pour télécharger » est visible sous le bouton."><figcaption></figcaption></figure>
+<p>_Figure 1. Page « Compresser PDF » sans bloqueur : note D, 59 requêtes, 1 350 Ko._</p>
+<figure><img src="../annexes/greenit-ilovepdf/avec-bloqueur-2-compresser.png" alt="Mesure GreenIT de la même page avec bloqueur de publicité : EcoIndex 69,97, note C, 22 requêtes, 484 Ko, 529 éléments de DOM, 1,60 gCO2e, 2,40 cl d&#x27;eau."><figcaption></figcaption></figure>
+<p>_Figure 2. Même page avec bloqueur : note C, 22 requêtes, 484 Ko. La publicité représente 64 % du poids._</p>
 <h3 id="3-6-priorisation">3.6 Priorisation</h3>
 <p>Priorité = impact × faisabilité, chacun noté de 1 à 3.</p>
 <table>
 <thead><tr><th scope="col">#</th><th scope="col">Point chaud</th><th scope="col">Impact</th><th scope="col">Faisabilité</th><th scope="col">Priorité</th><th scope="col">Où agir</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Requêtes répétées en arrière-plan (polling)</td><td>3</td><td>3</td><td>9</td><td>Miroir</td></tr>
-<tr><td>2</td><td>Listes envoyées sans pagination</td><td>3</td><td>3</td><td>9</td><td>Miroir</td></tr>
+<tr><td>1</td><td>Requêtes répétées en arrière-plan (polling)</td><td>3</td><td>3</td><td>9</td><td>Repo miroir</td></tr>
+<tr><td>2</td><td>Listes envoyées sans pagination</td><td>3</td><td>3</td><td>9</td><td>Repo miroir</td></tr>
 <tr><td>3</td><td>Publicité et traceurs (56 % du poids)</td><td>3</td><td>2</td><td>6</td><td>Site réel</td></tr>
 <tr><td>4</td><td>Aucune information avant l'envoi</td><td>3</td><td>2</td><td>6</td><td>Site réel</td></tr>
 <tr><td>5</td><td>Code inutile et polyfills bloquants</td><td>2</td><td>3</td><td>6</td><td>Site réel</td></tr>
-<tr><td>6</td><td>Logs serveur bavards</td><td>2</td><td>3</td><td>6</td><td>Miroir</td></tr>
+<tr><td>6</td><td>Logs serveur bavards</td><td>2</td><td>3</td><td>6</td><td>Repo miroir</td></tr>
 <tr><td>7</td><td>Compression lancée sur un fichier non compressible</td><td>2</td><td>2</td><td>4</td><td>Site réel</td></tr>
-<tr><td>8</td><td>Cache trop court</td><td>1</td><td>3</td><td>3</td><td>Site réel et miroir</td></tr>
+<tr><td>8</td><td>Cache trop court</td><td>1</td><td>3</td><td>3</td><td>Site réel et repo miroir</td></tr>
 <tr><td>9</td><td>Origine de l'électricité inconnue</td><td>2</td><td>1</td><td>2</td><td>Site réel (étude)</td></tr>
 </tbody></table>
 <h2 id="4-cadrage-et-budget-environnemental">4. Cadrage et budget environnemental</h2>
 <h3 id="4-1-objectifs-et-budget">4.1 Objectifs et budget</h3>
 <blockquote><p><strong>Budget : −20 % de GES et d'eau par unité fonctionnelle</strong>, mesuré avec la formule EcoIndex sur le parcours complet.</p></blockquote>
-<ul><li><strong>Site réel :</strong> 7,94 → <strong>6,35 gCO2e par compression</strong>, soit environ 780 tCO2e évitées par an.<ul><li>Différer la publicité apporte environ −12 % : c'est l'écart mesuré avec et sans bloqueur.</li><li>Le reste doit venir du DOM et du JavaScript.</li></ul></li><li><strong>Miroir :</strong> −20 % sur l'UF du miroir, <strong>démontré par des mesures</strong>.</li></ul>
+<ul><li><strong>Site réel :</strong> 7,94 → <strong>6,35 gCO2e par compression</strong>, soit environ 780 tCO2e évitées par an.<ul><li>Différer la publicité apporte environ −12 % : c'est l'écart mesuré avec et sans bloqueur.</li><li>Le reste doit venir du DOM et du JavaScript.</li></ul></li><li><strong>Repo miroir :</strong> −20 % sur l'UF du repo miroir, <strong>démontré par des mesures</strong>.</li></ul>
 <table>
 <thead><tr><th scope="col">KPI (site réel)</th><th scope="col">Actuel</th><th scope="col">Objectif</th></tr></thead>
 <tbody>
@@ -167,7 +169,7 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td>Supprimer la publicité</td><td>Plus fort</td><td>Faible</td><td>Fin de la gratuité</td><td><strong>Écartée</strong></td></tr>
 <tr><td>Informer avant l'envoi</td><td>Évite des envois inutiles</td><td>Moyen</td><td>Estimer sans envoyer</td><td>Recommandée</td></tr>
 <tr><td>Polyfills conditionnels, JS utile, cache 1 an</td><td>LCP 6 → 2,5 s visé</td><td>Faible à moyen</td><td>Compatibilité, conservée</td><td>Recommandée</td></tr>
-<tr><td>SSE, pagination, cache, logs (miroir)</td><td>−20,7 % de GES</td><td>Faible</td><td>Fraîcheur des données</td><td><strong>Réalisées</strong></td></tr>
+<tr><td>SSE, pagination, cache, logs (repo miroir)</td><td>−20,7 % de GES</td><td>Faible</td><td>Fraîcheur des données</td><td><strong>Réalisées</strong></td></tr>
 <tr><td>Hébergement bas carbone</td><td>Potentiellement fort</td><td>Élevé</td><td>Migration</td><td>À étudier</td></tr>
 </tbody></table>
 <h3 id="4-3-plan-d-accompagnement">4.3 Plan d'accompagnement</h3>
@@ -176,34 +178,34 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tbody>
 <tr><td>Sensibiliser</td><td>Toute l'équipe</td><td>Atelier de 2 h avec les mesures : EcoIndex D, 56 % de publicité, 3 900 tCO2e par an</td></tr>
 <tr><td>Former</td><td>Développeurs</td><td>RGESN et RWEB, lecture des rapports Lighthouse et GreenIT</td></tr>
-<tr><td>Outiller</td><td>Développeurs</td><td>CI d'éco-conception à chaque PR (démontrée sur le miroir)</td></tr>
+<tr><td>Outiller</td><td>Développeurs</td><td>CI d'éco-conception à chaque PR (démontrée sur le repo miroir)</td></tr>
 <tr><td>Arbitrer</td><td>Produit et marketing</td><td>Publicité différée sans perte de revenus</td></tr>
 <tr><td>Suivre</td><td>Produit</td><td>Revue trimestrielle du budget environnemental</td></tr>
 </tbody></table>
 <h2 id="5-r-f-rentiel-projet">5. Référentiel projet</h2>
 <p>Sources :</p>
-<ul><li><strong>RGESN</strong> (Arcom, CNIL, ADEME, Dinum) ;</li><li><strong>RWEB</strong>, les 115 bonnes pratiques de GreenIT ;</li><li><strong>GR491</strong> (INR).</li></ul>
+<ul><li><strong>RGESN</strong> (Arcom, CNIL, ADEME, Dinum) ;</li><li><strong>RWEB</strong>, les 119 fiches de bonnes pratiques web de GreenIT (RWEB0001 à RWEB0119), chacune reliée au RGESN ;</li><li><strong>GR491</strong> (INR).</li></ul>
 <p>On n'a retenu que des pratiques qui répondent à un <strong>point chaud mesuré</strong>, et on a écarté celles qu'iLovePDF applique déjà.</p>
 <table>
-<thead><tr><th scope="col">BP</th><th scope="col">Pratique adaptée</th><th scope="col">Périmètre</th><th scope="col">Condition de réussite</th><th scope="col">Test simple</th></tr></thead>
+<thead><tr><th scope="col">BP</th><th scope="col">Pratique adaptée</th><th scope="col">Fiches RWEB (RGESN)</th><th scope="col">Périmètre</th><th scope="col">Condition de réussite</th><th scope="col">Test simple</th></tr></thead>
 <tbody>
-<tr><td>BP1</td><td>Ne pas interroger le serveur en boucle (SSE)</td><td>Miroir</td><td>0 requête API sur 60 s au repos</td><td>Onglet Réseau, 60 s</td></tr>
-<tr><td>BP2</td><td>Paginer côté serveur</td><td>Miroir</td><td>Réponse « dossiers » −80 %</td><td><code>curl … | wc -c</code></td></tr>
-<tr><td>BP3</td><td>Mettre en cache, revalider par ETag</td><td>Miroir</td><td>≥ 80 % de 304 ou cache à la 2e visite</td><td>Onglet Réseau, rechargement</td></tr>
-<tr><td>BP4</td><td>Logs sobres</td><td>Miroir</td><td>−90 % de lignes</td><td>Console du backend, 60 s</td></tr>
-<tr><td>BP5</td><td>Informer avant l'envoi, afficher le CO2 évité</td><td>Site réel</td><td>Information visible avant « Compresser »</td><td>Revue d'interface, test à 5 utilisateurs</td></tr>
-<tr><td>BP6</td><td>Publicité et traceurs après l'essentiel</td><td>Site réel</td><td>≤ 25 % du poids</td><td>GreenIT avec et sans bloqueur</td></tr>
-<tr><td>BP7</td><td>Ne charger que le code utile</td><td>Site réel</td><td>LCP ≤ 2,5 s, JS inutilisé ≤ 100 Kio</td><td>Lighthouse mobile</td></tr>
-<tr><td>BP8</td><td>Hébergement bas carbone</td><td>Site réel</td><td>Origine de l'électricité documentée</td><td>Engagements de l'hébergeur</td></tr>
+<tr><td>BP1</td><td>Ne pas interroger le serveur en boucle (SSE)</td><td>RWEB0021, 0047, 0046 (6.1, 6.2, 6.5, 7.1)</td><td>Repo miroir</td><td>0 requête API sur 60 s au repos</td><td>Onglet Réseau, 60 s</td></tr>
+<tr><td>BP2</td><td>Paginer côté serveur</td><td>RWEB0013, 0017 (3.1, 4.2, 8.10)</td><td>Repo miroir</td><td>Réponse « dossiers » −80 %</td><td><code>curl … | wc -c</code></td></tr>
+<tr><td>BP3</td><td>Mettre en cache, revalider par ETag</td><td>RWEB0074, 0075, 0072, 0073 (6.2, 7.1)</td><td>Repo miroir</td><td>≥ 80 % de 304 ou cache à la 2e visite</td><td>Onglet Réseau, rechargement</td></tr>
+<tr><td>BP4</td><td>Logs sobres</td><td>RWEB0087, 0023 (5.8, 7.2)</td><td>Repo miroir</td><td>−90 % de lignes</td><td>Console du backend, 60 s</td></tr>
+<tr><td>BP5</td><td>Informer avant l'envoi, afficher le CO2 évité</td><td>RGESN 4.11 ; liées : RWEB0005, 0108</td><td>Site réel</td><td>Information visible avant « Compresser »</td><td>Revue d'interface, test à 5 utilisateurs</td></tr>
+<tr><td>BP6</td><td>Publicité et traceurs après l'essentiel</td><td>RWEB0111, 0046 (1.6, 6.5)</td><td>Site réel</td><td>≤ 25 % du poids</td><td>GreenIT avec et sans bloqueur</td></tr>
+<tr><td>BP7</td><td>Ne charger que le code utile</td><td>RWEB0015, 0046, 0053, 0058 (2.2, 3.2, 6.1, 6.5)</td><td>Site réel</td><td>LCP ≤ 2,5 s, JS inutilisé ≤ 100 Kio</td><td>Lighthouse mobile</td></tr>
+<tr><td>BP8</td><td>Hébergement bas carbone</td><td>RWEB0096, 0095 (8.2 à 8.5)</td><td>Site réel</td><td>Origine de l'électricité documentée</td><td>Engagements de l'hébergeur</td></tr>
 </tbody></table>
 <p><strong>Stratégie de conformité :</strong></p>
 <ul><li><strong>À chaque PR :</strong> CI GitHub Actions avec budget API et Lighthouse CI bloquants.</li><li><strong>À chaque jalon :</strong> mesure EcoIndex du parcours.</li><li><strong>Chaque trimestre :</strong> GreenIT et Lighthouse sur le site réel.</li></ul>
 <p><strong>Pratiques écartées</strong>, car déjà en place ou hors des points chauds :</p>
-<ul><li>limites de taille ;</li><li>suppression des fichiers ;</li><li>minification ;</li><li>polices système ;</li><li>mode sombre.</li></ul>
+<ul><li>limites de taille (pas de fiche RWEB dédiée) ;</li><li>suppression des fichiers (RWEB0079) ;</li><li>minification (RWEB0077) ;</li><li>CDN (RWEB0070) ;</li><li>polices système (RWEB0032) ;</li><li>mode sombre (hors RWEB).</li></ul>
 <p>Le détail est dans <code>brief/referentiel.md</code>.</p>
-<h2 id="6-optimisations-r-alis-es-sur-le-miroir-heavy-ops">6. Optimisations réalisées sur le miroir heavy-ops</h2>
+<h2 id="6-optimisations-r-alis-es-sur-le-repo-miroir-heavy-ops">6. Optimisations réalisées sur le repo miroir heavy-ops</h2>
 <p>Chaque optimisation suit le même schéma : <strong>avant → choix → après</strong>. Elle est livrée dans une PR documentée et testée.</p>
-<p><strong>Prérequis.</strong> Le build de production du miroir était cassé : le bundle Vite était servi sous <code>/assets</code>, chemin redirigé vers le backend. Je l'ai déplacé sous <code>/static</code>, pour pouvoir mesurer le build réel plutôt que le mode développement.</p>
+<p><strong>Prérequis.</strong> Le build de production du repo miroir était cassé : le bundle Vite était servi sous <code>/assets</code>, chemin redirigé vers le backend. Je l'ai déplacé sous <code>/static</code>, pour pouvoir mesurer le build réel plutôt que le mode développement.</p>
 <h3 id="6-1-us1-remplacer-le-polling-par-des-notifications-serveur-pr-1">6.1 US1 : remplacer le polling par des notifications serveur (PR #1)</h3>
 <ul><li><strong>Avant :</strong> le front rechargeait 4 API toutes les 5 s, même sans changement et même onglet caché, soit environ 156 Ko par cycle.</li><li><strong>Choix :</strong><ul><li>un flux SSE <code>/api/events</code> : le serveur surveille <code>data/</code> et prévient le navigateur quand un fichier change ;</li><li>les réglages sont chargés une seule fois ;</li><li>quand l'onglet est caché, la mise à jour attend le retour de l'utilisateur.</li></ul></li><li><strong>Après :</strong> 55 → 7 requêtes et 1 999 → 214 Ko sur 1 minute (<strong>−89 %</strong>).</li><li><strong>Test :</strong> 60 s sans action, aucun appel <code>/api/*</code>. Une modification de <code>data/</code> déclenche un seul rechargement.</li></ul>
 <h3 id="6-2-us2-paginer-c-t-serveur-pr-2">6.2 US2 : paginer côté serveur (PR #2)</h3>
@@ -220,7 +222,7 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <h2 id="7-mesure-et-analyse">7. Mesure et analyse</h2>
 <h3 id="7-1-protocole">7.1 Protocole</h3>
 <table>
-<thead><tr><th scope="col">Élément</th><th scope="col">Site réel</th><th scope="col">Miroir</th></tr></thead>
+<thead><tr><th scope="col">Élément</th><th scope="col">Site réel</th><th scope="col">Repo miroir</th></tr></thead>
 <tbody>
 <tr><td>UF / parcours</td><td>Accueil → Compresser → fichier ajouté → téléchargement</td><td>1 minute sur le tableau de bord</td></tr>
 <tr><td>Outils</td><td>GreenIT-Analysis (Firefox), Lighthouse 13.7 (mobile), Similarweb</td><td>API <code>performance</code> + formule EcoIndex, <code>curl</code>, console, Lighthouse CI</td></tr>
@@ -238,7 +240,7 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td><strong>Parcours</strong></td><td><strong>208</strong></td><td><strong>4,4 Mo</strong></td><td><strong>50,8 (D)</strong></td><td><strong>7,94 g</strong></td><td><strong>11,9 cl</strong></td></tr>
 </tbody></table>
 <p>Lighthouse sur la page « Compresser PDF », en mobile : performance 76, <strong>LCP 6,0 s</strong>, 324 Kio de JS inutilisé, ≈ 0,9 s de rendu bloqué.</p>
-<h3 id="7-3-r-sultats-miroir-avant-apr-s">7.3 Résultats : miroir (avant / après)</h3>
+<h3 id="7-3-r-sultats-repo-miroir-avant-apr-s">7.3 Résultats : repo miroir (avant / après)</h3>
 <table>
 <thead><tr><th scope="col">Indicateur (1 min sur le tableau de bord)</th><th scope="col">Avant</th><th scope="col">Après</th><th scope="col">Écart</th></tr></thead>
 <tbody>
@@ -250,14 +252,14 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td>Appels API en arrière-plan</td><td>52 par min</td><td>0</td><td>−100 %</td></tr>
 </tbody></table>
 <h3 id="7-4-lecture-des-r-sultats">7.4 Lecture des résultats</h3>
-<ul><li><strong>Par tiers :</strong><ul><li><strong>Réseau :</strong> c'est le gain le plus fort. Sur une journée de 8 h, l'ancien polling transférait environ 900 Mo par poste.</li><li><strong>Serveur :</strong> la charge ne dépend plus du temps passé sur la page. Il n'y a plus de lecture disque par requête ni de log en fonctionnement normal.</li><li><strong>Appareil :</strong> il ne décode plus 156 Ko de JSON toutes les 5 s, et le DOM de la file active baisse (274 → 198 éléments).</li></ul></li><li><strong>Par phase :</strong><ul><li><strong>Usage :</strong> gain direct sur l'énergie.</li><li><strong>Fabrication :</strong> moins de serveurs à dimensionner pour les heures de pointe.</li><li><strong>Fin de vie :</strong> moins de logs à stocker puis à effacer.</li></ul></li><li><strong>Pourquoi +18 points d'EcoIndex « seulement » pour −96 % de données :</strong> la formule donne le plus de poids au DOM (coefficient 3), qui varie peu. Elle mesure aussi un instant donné. Sur 5 minutes, l'écart devient 9,5 Mo contre 85 Ko.</li></ul>
+<ul><li><strong>Par équipement (où le gain se produit) :</strong><ul><li><strong>Réseau :</strong> c'est le gain le plus fort. Sur une journée de 8 h, l'ancien polling transférait environ 900 Mo par poste.</li><li><strong>Serveur :</strong> la charge ne dépend plus du temps passé sur la page. Il n'y a plus de lecture disque par requête ni de log en fonctionnement normal.</li><li><strong>Appareil :</strong> il ne décode plus 156 Ko de JSON toutes les 5 s, et le DOM de la file active baisse (274 → 198 éléments).</li></ul></li><li><strong>Par phase du cycle de vie (à quel moment le gain se produit) :</strong><ul><li><strong>Usage :</strong> gain direct sur l'énergie.</li><li><strong>Fabrication :</strong> moins de serveurs à dimensionner pour les heures de pointe.</li><li><strong>Fin de vie :</strong> moins de logs à stocker puis à effacer.</li></ul></li><li><strong>Pourquoi +18 points d'EcoIndex « seulement » pour −96 % de données :</strong> la formule donne le plus de poids au DOM (coefficient 3), qui varie peu. Elle mesure aussi un instant donné. Sur 5 minutes, l'écart devient 9,5 Mo contre 85 Ko.</li></ul>
 <h3 id="7-5-limites">7.5 Limites</h3>
-<ul><li>Une mesure par scénario, sur une machine.</li><li>EcoIndex du miroir calculé avec la formule officielle, pas avec l'extension.</li><li>La baseline GreenIT initiale du miroir (02/11) avait été prise en mode développement. Elle a été refaite en production.</li><li>Lighthouse CI mesure l'écran de connexion du miroir.</li><li>Pour iLovePDF : part des visites qui compressent supposée (15 %), calcul serveur non mesuré, répartition desktop / mobile non disponible.</li></ul>
+<ul><li>Une mesure par scénario, sur une machine.</li><li>EcoIndex du repo miroir calculé avec la formule officielle, pas avec l'extension.</li><li>La baseline GreenIT initiale du repo miroir (02/11) avait été prise en mode développement. Elle a été refaite en production.</li><li>Lighthouse CI mesure l'écran de connexion du repo miroir.</li><li>Pour iLovePDF : part des visites qui compressent supposée (15 %), calcul serveur non mesuré, répartition desktop / mobile non disponible.</li></ul>
 <h2 id="8-conclusion-et-suite">8. Conclusion et suite</h2>
-<p>La démarche a d'abord servi à <strong>corriger mes propres hypothèses</strong>. Une partie de ce que je pensais proposer existait déjà. La mesure a montré que le vrai poids était ailleurs : publicité et traceurs, JavaScript inutile, et taille très variable des fichiers.</p>
-<p>Sur le miroir, 4 optimisations simples, mesurées et protégées par une CI atteignent le <strong>budget de −20 %</strong>.</p>
+<p>La mesure a permis de <strong>cibler les vrais leviers</strong> d'iLovePDF : publicité et traceurs, JavaScript inutile, et taille très variable des fichiers. Elle a aussi permis d'écarter ce que le service fait déjà bien : suppression des fichiers sous 2 h, limites d'usage, gain affiché après compression, code minifié.</p>
+<p>Sur le repo miroir, 4 optimisations simples, mesurées et protégées par une CI atteignent le <strong>budget de −20 %</strong>.</p>
 <p><strong>Suite recommandée :</strong></p>
-<ul><li><strong>Miroir :</strong><ul><li>fusionner les PR #1 à #6 ;</li><li>ajouter la compression gzip ou brotli des réponses API ;</li><li>ne charger les dossiers que sur l'écran concerné.</li></ul></li><li><strong>iLovePDF, à 3 mois :</strong><ul><li>publicité différée ;</li><li>polyfills conditionnels et JS utile.</li></ul></li><li><strong>iLovePDF, à 6 mois :</strong><ul><li>maquette et test utilisateur de l'information avant envoi ;</li><li>nouvelle mesure du parcours.</li></ul></li><li><strong>iLovePDF, à 12 mois :</strong> étude d'hébergement bas carbone.</li></ul>
+<ul><li><strong>Repo miroir :</strong><ul><li>ajouter la compression gzip ou brotli des réponses API (RWEB0076) ;</li><li>ne charger les dossiers que sur l'écran concerné (RWEB0046).</li></ul></li><li><strong>iLovePDF, à 3 mois :</strong><ul><li>publicité différée ;</li><li>polyfills conditionnels et JS utile.</li></ul></li><li><strong>iLovePDF, à 6 mois :</strong><ul><li>maquette et test utilisateur de l'information avant envoi ;</li><li>nouvelle mesure du parcours.</li></ul></li><li><strong>iLovePDF, à 12 mois :</strong> étude d'hébergement bas carbone.</li></ul>
 <h2 id="9-annexes">9. Annexes</h2>
 <h3 id="9-1-repo-pr-et-jalons">9.1 Repo, PR et jalons</h3>
 <ul><li>Repo : github.com/Arnaud6216/eco-training-starters-arnaud</li><li>Tags : <code>v0.2-cadrage</code> (cadrage), <code>v1.0-impact</code> (résultats)</li><li>PR #1 : US1, SSE à la place du polling</li><li>PR #2 : US2, pagination serveur</li><li>PR #3 : US3, cache HTTP et ETag</li><li>PR #4 : US4, logs sobres</li><li>PR #5 : CI d'éco-conception (budget API et Lighthouse CI)</li><li>PR #6 : documentation des résultats</li></ul>
@@ -272,11 +274,11 @@ ul, ol { margin: 4pt 0 6pt; padding-left: 16pt; }
 <tr><td><code>referentiel.md</code></td><td>8 bonnes pratiques avec tests et conformité</td></tr>
 <tr><td><code>backlog.md</code></td><td>Backlog v2 : 7 user stories priorisées, avec statut</td></tr>
 <tr><td><code>roadmap-v2.md</code></td><td>Jalons atteints et re-priorisation</td></tr>
-<tr><td><code>mesures-miroir.md</code></td><td>Protocole et résultats du miroir</td></tr>
+<tr><td><code>mesures-miroir.md</code></td><td>Protocole et résultats du repo miroir</td></tr>
 <tr><td><code>annexes/</code></td><td>Captures GreenIT, rapports Lighthouse</td></tr>
 </tbody></table>
 <h3 id="9-3-sources">9.3 Sources</h3>
-<ul><li>Étude ADEME-Arcep sur l'empreinte environnementale du numérique (2020-2030-2050) et mise à jour de 2025 : 4,4 % de l'empreinte carbone de la France ; appareils 50 %, serveurs 46 %, réseaux 4 %.</li><li>Similarweb, page publique ilovepdf.com, consultée le 14/12/2026.</li><li>GreenIT-Analysis et formule EcoIndex (ecoindex.fr).</li><li>RGESN, RWEB (GreenIT), GR491 (INR).</li></ul>
+<ul><li>Étude ADEME-Arcep sur l'empreinte environnementale du numérique (2020-2030-2050) et mise à jour de 2025 : 4,4 % de l'empreinte carbone de la France ; appareils 50 %, serveurs 46 %, réseaux 4 %.</li><li>Similarweb, page publique ilovepdf.com, consultée en décembre 2026.</li><li>GreenIT-Analysis et formule EcoIndex (ecoindex.fr).</li><li>RGESN, RWEB (GreenIT), GR491 (INR).</li></ul>
 <h3 id="9-4-accessibilit-de-ce-document">9.4 Accessibilité de ce document</h3>
 <p>Ce PDF est généré depuis du HTML structuré :</p>
 <ul><li>langue déclarée (français) ;</li><li>titres hiérarchisés, utilisables comme signets ;</li><li>tableaux avec en-têtes ;</li><li>texte alternatif sur chaque image ;</li><li>contraste élevé et police sans empattement ;</li><li>balisage pour les lecteurs d'écran.</li></ul>
