@@ -11,9 +11,9 @@
 - **Site réel :** 7,94 → **≤ 6,35 gCO2e** et 11,90 → **≤ 9,52 cl** par parcours. À l'échelle annuelle, cela représente ≈ 780 tCO2e évitées.
   - Charger la publicité après l'action principale rapproche le parcours des mesures avec bloqueur, soit **≈ −12 %** (7,94 → 6,97 g).
   - Les **≈ −8 %** restants doivent venir de la réduction du DOM, du JavaScript et des pages annexes : suggestions et boutons de partage sur la page de téléchargement, éléments de la page d'accueil.
-- **Miroir heavy-ops :** −20 % de GES et d'eau sur les écrans mesurés. C'est **là que le gain est démontré**, par des mesures avant et après chaque action.
+- **Repo miroir heavy-ops :** −20 % de GES et d'eau sur les écrans mesurés. C'est **là que le gain est démontré**, par des mesures avant et après chaque action.
 
-Le site réel n'est pas modifiable. Ses objectifs sont donc des **cibles recommandées**, justifiées par les mesures. Le miroir sert de preuve.
+Le site réel n'est pas modifiable. Ses objectifs sont donc des **cibles recommandées**, justifiées par les mesures. Le repo miroir sert de preuve.
 
 ## KPI : site réel (iLovePDF)
 
@@ -33,7 +33,7 @@ Toutes les valeurs de référence ont été mesurées le 14/12/2026.
 | Durée de cache des fichiers versionnés | Lighthouse | 4 jours | 1 an | — |
 | Information sur l'impact des niveaux de compression | Observation | Aucune | Gain en Mo et gCO2e affiché | — |
 
-## KPI : miroir heavy-ops
+## KPI : repo miroir heavy-ops
 
 Baseline GreenIT du 02/11/2026, reprise de `analyse-ecoindex.xlsx`. Elle sera **re-mesurée à l'étape 5** avec Lighthouse, `npm run analyze` et l'API Green Score.
 
@@ -57,12 +57,12 @@ Baseline GreenIT du 02/11/2026, reprise de `analyse-ecoindex.xlsx`. Elle sera **
 |---|---|---|
 | 1 | Polyfills conditionnels, JavaScript inutilisé, cache long | LCP, JavaScript inutilisé, scripts bloquants, poids |
 | 2 | Éco-guidage et badge d'impact | Information sur l'impact |
-| 3 | Publicité différée (site réel), SSE à la place du polling (miroir) | Part de la publicité, requêtes, appels API |
+| 3 | Publicité différée (site réel), SSE à la place du polling (repo miroir) | Part de la publicité, requêtes, appels API |
 | 4 | Garde-fous d'upload | Poids transféré, CPU serveur |
 | 5 | Pagination | Éléments par appel, poids de la table de données |
 | 6 | Nouvelle mesure et Lighthouse CI | Tous |
 
-## Résultats sur le miroir (14/12/2026)
+## Résultats sur le repo miroir (14/12/2026)
 
 La baseline du 02/11 avait été prise en mode développement. Elle a été refaite sur le build de production, avec une UF précise : **1 minute sur le tableau de bord**. Le détail est dans `mesures-miroir.md`.
 
@@ -78,4 +78,4 @@ La baseline du 02/11 avait été prise en mode développement. Elle a été refa
 | Revalidation à la 2e visite | 0 / 8 | 8 / 8 | — | ≥ 80 % ✅ |
 | Lignes de log (2 chargements) | 12 | 0 | −100 % | −90 % ✅ |
 
-**Budget de −20 % atteint sur le miroir.** Pour le site réel, les objectifs restent des cibles recommandées.
+**Budget de −20 % atteint sur le repo miroir.** Pour le site réel, les objectifs restent des cibles recommandées.

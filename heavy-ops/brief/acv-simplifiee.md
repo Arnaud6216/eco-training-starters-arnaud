@@ -87,17 +87,17 @@ Le fichier représente 85 % des données, soit **environ 6 fois plus que les pag
 - **Après compression, iLovePDF affiche déjà le gain en pourcentage et en Mo** (par exemple « 25 % plus petits, 14,69 MB → 11,11 MB »). C'est **déjà en place**. Il manque l'information **avant** le choix du niveau, et la traduction en CO2.
 - **Compresser est utile pour l'environnement** : un PDF plus léger coûte moins à chaque envoi ou stockage ultérieur. Ce bénéfice est hors de notre périmètre.
 
-## 4. Où est l'impact : phases × tiers
+## 4. Où est l'impact : phases du cycle de vie × équipements
 
 Le tableau croise :
 - **les 4 phases de vie** : fabriquer le matériel, transporter les données, utiliser le service, jeter le matériel et effacer les données ;
-- **les 3 tiers du numérique** : l'appareil de l'utilisateur, le réseau, les serveurs.
+- **les 3 équipements du numérique** (appelés « tiers » dans les référentiels) : l'appareil de l'utilisateur, le réseau, les serveurs.
 
 **Niveau :** ●●● fort · ●● moyen · ● faible. Chaque case précise **sur quoi repose l'estimation**.
 
 ### Phase 1 : Fabrication (construire le matériel)
 
-| Tiers | Niveau | Explication | Base |
+| Équipement | Niveau | Explication | Base |
 |---|---|---|---|
 | Appareil de l'utilisateur | ●●● | Fabriquer ordinateurs et smartphones est le premier poste d'impact du numérique. Lien avec iLovePDF : un site lourd rame sur un vieil appareil, ce qui pousse à le remplacer, donc à en fabriquer un nouveau. Un site léger aide à garder son appareil plus longtemps. | ADEME-Arcep + mesures Lighthouse (6 s d'attente sur mobile) |
 | Réseau | ● | Antennes, câbles de fibre et box servent à tout le monde et pour tout (vidéo, e-mails…). Une compression n'en utilise qu'une toute petite partie. | ADEME-Arcep (réseaux = 4 % du total) |
@@ -105,7 +105,7 @@ Le tableau croise :
 
 ### Phase 2 : Transport des données
 
-| Tiers | Niveau | Explication | Base |
+| Équipement | Niveau | Explication | Base |
 |---|---|---|---|
 | Appareil de l'utilisateur | ● | L'appareil reçoit les fichiers du site : environ 790 Ko pour la page « Compresser PDF ». | Lighthouse |
 | Réseau | ●● | Environ 30 Mo par compression pour un gros PDF (dont 25,8 Mo de fichier), environ 5 Mo pour un petit. La publicité ajoute 2,5 Mo dans les deux cas. | GreenIT + test réel |
@@ -113,7 +113,7 @@ Le tableau croise :
 
 ### Phase 3 : Utilisation (l'énergie consommée pendant le service)
 
-| Tiers | Niveau | Explication | Base |
+| Équipement | Niveau | Explication | Base |
 |---|---|---|---|
 | Appareil de l'utilisateur | ●● | L'appareil reste allumé environ 4 min par visite. Il exécute du code inutile : Google Tag Manager occupe le processeur 157 ms, pdf.js est chargé juste pour afficher une miniature. | Similarweb (durée), Lighthouse |
 | Réseau | ●● | Plus il y a de Mo à transporter, plus le réseau consomme. | GreenIT |
@@ -121,17 +121,17 @@ Le tableau croise :
 
 ### Phase 4 : Fin de vie (jeter le matériel, effacer les données)
 
-| Tiers | Niveau | Explication | Base |
+| Équipement | Niveau | Explication | Base |
 |---|---|---|---|
 | Appareil de l'utilisateur | ●● | Un appareil remplacé trop tôt devient un déchet électronique difficile à recycler. | ADEME |
 | Réseau | ● | Même raison qu'en fabrication : la part liée à iLovePDF est infime. | ADEME-Arcep |
 | Serveurs | ● | Les PDF sont déjà supprimés au bout de 2 h maximum, avec un bouton « Supprimer maintenant » (**déjà en place**). Les données de suivi d'audience sont gardées plus longtemps. | Page sécurité d'iLovePDF, observé |
 
-## 5. Ordre de grandeur par tiers (pages seulement)
+## 5. Ordre de grandeur par équipement (pages seulement)
 
 On applique la répartition officielle ADEME-Arcep aux 7,94 g de CO2e calculés pour les pages. **C'est un ordre de grandeur, pas une mesure.**
 
-| Tiers | Part (ADEME-Arcep) | Par compression | Par an (environ 487 millions de compressions) |
+| Équipement | Part (ADEME-Arcep) | Par compression | Par an (environ 487 millions de compressions) |
 |---|---|---|---|
 | Appareils | 50 % | environ 4,0 g | environ 1 930 t de CO2e |
 | Serveurs | 46 % | environ 3,7 g | environ 1 780 t de CO2e |
@@ -161,17 +161,17 @@ Chaque point est noté de 1 à 3 sur l'**impact** et sur la **faisabilité** (3 
 
 | # | Problème | Impact | Faisabilité | Priorité | Où agir |
 |---|---|---|---|---|---|
-| 1 | Requêtes réseau répétées en arrière-plan (polling) | 3 | 3 | **9** | **Miroir** (à implémenter) |
-| 2 | Listes envoyées en entier, sans pagination | 3 | 3 | **9** | **Miroir** (à implémenter) |
+| 1 | Requêtes réseau répétées en arrière-plan (polling) | 3 | 3 | **9** | **Repo miroir** (à implémenter) |
+| 2 | Listes envoyées en entier, sans pagination | 3 | 3 | **9** | **Repo miroir** (à implémenter) |
 | 3 | Publicité et traceurs : 56 % du poids des pages | 3 | 2 | **6** | Site réel (recommandation) |
-| 4 | Aucune information avant l'envoi : ni gain attendu, ni alerte si le fichier est déjà léger (le PDF = 85 % des données pour un gros fichier) | 3 | 2 | **6** | Site réel, maquette sur le miroir |
+| 4 | Aucune information avant l'envoi : ni gain attendu, ni alerte si le fichier est déjà léger (le PDF = 85 % des données pour un gros fichier) | 3 | 2 | **6** | Site réel, maquette sur le repo miroir |
 | 5 | Code inutile et polyfills qui retardent l'affichage | 2 | 3 | **6** | Site réel (recommandation) |
-| 6 | Journaux serveur (logs) trop bavards | 2 | 3 | **6** | **Miroir** (à implémenter) |
+| 6 | Journaux serveur (logs) trop bavards | 2 | 3 | **6** | **Repo miroir** (à implémenter) |
 | 7 | Compression lancée sur un fichier qui ne peut plus être réduit | 2 | 2 | 4 | Site réel (recommandation) |
 | 8 | Mise en cache trop courte | 1 | 3 | 3 | Site réel (recommandation) |
 | 9 | Électricité des serveurs, d'origine inconnue | 2 | 1 | 2 | Site réel (à étudier) |
 
-**Points 1, 2 et 6 :** ils viennent du miroir heavy-ops. Ils n'ont **pas été observés sur iLovePDF**. Ce sont des problèmes du même type : requêtes inutiles, données envoyées en trop, données gardées côté serveur. Ils permettent de **démontrer le gain par des mesures avant et après**, ce qui est impossible sur le site réel puisqu'on n'a pas accès à son code.
+**Points 1, 2 et 6 :** ils viennent du repo miroir heavy-ops. Ils n'ont **pas été observés sur iLovePDF**. Ce sont des problèmes du même type : requêtes inutiles, données envoyées en trop, données gardées côté serveur. Ils permettent de **démontrer le gain par des mesures avant et après**, ce qui est impossible sur le site réel puisqu'on n'a pas accès à son code.
 
 **Retirés de l'atelier Miro**, car **déjà en place** sur iLovePDF :
 - limite de nombre et de taille des fichiers : 2 fichiers et 200 Mo en gratuit ;
@@ -183,7 +183,7 @@ Chaque point est noté de 1 à 3 sur l'**impact** et sur la **faisabilité** (3 
 1. **Le plus gros impact du numérique est la fabrication des appareils.** Un site léger aide les utilisateurs à garder leur appareil plus longtemps.
 2. **La taille du PDF change tout.** Pour un gros fichier, le PDF pèse environ 6 fois plus que les pages. Pour un petit, ce sont les pages qui dominent. Le gain dépend du contenu du PDF (−25 % pour une notice déjà optimisée, −81 % pour un PDF avec photo, en compression recommandée). L'utilisateur ne peut pas le deviner : l'informer **avant l'envoi** (gain attendu, fichier déjà léger) est le levier le plus utile.
 3. **Dans les pages, la publicité et les traceurs dominent** : 56 % du poids.
-4. **Sur le miroir, on corrige trois problèmes du même type** (polling, pagination, logs). Ils ont un fort impact, se corrigent facilement et le gain se mesure avant et après.
+4. **Sur le repo miroir, on corrige trois problèmes du même type** (polling, pagination, logs). Ils ont un fort impact, se corrigent facilement et le gain se mesure avant et après.
 
 ## Sources
 

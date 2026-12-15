@@ -1,4 +1,4 @@
-# Mesures du miroir heavy-ops : protocole et résultats avant / après
+# Mesures du repo miroir heavy-ops : protocole et résultats avant / après
 
 *Mesures du 14/12/2026.*
 
@@ -6,7 +6,7 @@
 
 | Élément | Choix | Pourquoi |
 |---|---|---|
-| **Unité fonctionnelle du miroir** | Superviser l'activité pendant **1 minute** sur le tableau de bord, puis consulter la file active | Un tableau de bord reste ouvert longtemps : ce qui compte est ce qu'il consomme **pendant** la consultation, pas seulement au chargement |
+| **Unité fonctionnelle du repo miroir** | Superviser l'activité pendant **1 minute** sur le tableau de bord, puis consulter la file active | Un tableau de bord reste ouvert longtemps : ce qui compte est ce qu'il consomme **pendant** la consultation, pas seulement au chargement |
 | **Environnement** | Build de production (`npm run build --workspace frontend` + `vite preview`), backend `tsx`, Chrome desktop, machine locale | Le mode dev de Vite charge des dizaines de modules non minifiés et fausse les mesures |
 | **Mesure** | API `performance` du navigateur (requêtes, octets transférés, DOM) | Même données que GreenIT-Analysis |
 | **Score** | Formule officielle EcoIndex (quantiles GreenIT), GES et eau associés | Comparable aux mesures GreenIT du site réel |
@@ -31,7 +31,7 @@
 | #4 | **US4** : logs sobres | Lignes de log pour 2 chargements | 12 | 0 | **−100 %** |
 | #5 | **CI** : budget et Lighthouse | Contrôles automatiques à chaque PR | 0 | 6 contrôles budget + Lighthouse | — |
 
-## 3. Résultat global : unité fonctionnelle du miroir (1 min sur le tableau de bord)
+## 3. Résultat global : unité fonctionnelle du repo miroir (1 min sur le tableau de bord)
 
 | Indicateur | Avant | Après | Écart | Objectif (`kpi-budget.md`) |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@
 | **Eau** | 2,61 cl | 2,08 cl | **−20,3 %** | −20 % ✅ |
 | Appels API en arrière-plan | 52 par min | 0 | **−100 %** | 0 ✅ |
 
-**Le budget environnemental de −20 % est atteint sur le miroir.**
+**Le budget environnemental de −20 % est atteint sur le repo miroir.**
 
 ### Lighthouse CI (build de prod, desktop, run GitHub Actions du 14/12/2026)
 
@@ -54,7 +54,7 @@ Rapport complet : `annexes/lighthouse-ci-miroir.html`. Lighthouse mesure l'écra
 
 ## 4. Lecture des résultats
 
-**Par tiers :**
+**Par équipement (où le gain se produit) :**
 - **Réseau :** c'est là que le gain est le plus fort, avec −96 % de données sur une minute. Le polling transférait 156 Ko toutes les 5 s. Sur une journée de 8 h, cela fait **≈ 900 Mo par poste**, contre moins de 100 Ko aujourd'hui.
 - **Serveur :**
   - 52 requêtes par minute et par utilisateur évitées ;
@@ -76,4 +76,4 @@ Rapport complet : `annexes/lighthouse-ci-miroir.html`. Lighthouse mesure l'écra
 - Une seule mesure par scénario, sur une seule machine. Les résultats sont des ordres de grandeur fiables, pas des moyennes statistiques.
 - Le score EcoIndex est calculé avec la formule officielle à partir de l'API `performance`, et non avec l'extension GreenIT. Les valeurs peuvent différer de quelques points.
 - Lighthouse CI mesure l'écran de connexion : l'application demande une session stockée dans le navigateur. Le budget API couvre les écrans connectés.
-- Le miroir n'a ni envoi de fichier ni compression : les gains portent sur des problèmes **du même type** que ceux d'un service à fort trafic comme iLovePDF, pas sur iLovePDF lui-même.
+- Le repo miroir n'a ni envoi de fichier ni compression : les gains portent sur des problèmes **du même type** que ceux d'un service à fort trafic comme iLovePDF, pas sur iLovePDF lui-même.

@@ -1,21 +1,21 @@
-# Cadrage éco-conception : iLovePDF (site réel) et heavy-ops (miroir)
+# Cadrage éco-conception : iLovePDF (site réel) et heavy-ops (repo miroir)
 
 *Version 2, 14/12/2026. Corrigée à partir des mesures réelles (`mesures-ilovepdf.md`) et de l'ACV simplifiée (`acv-simplifiee.md`).*
 
 ---
 
-## 1. Le service étudié et le rôle du miroir
+## 1. Le service étudié et le rôle du repo miroir
 
 - **Service réel :** iLovePDF, outil web de traitement de PDF. On étudie l'outil **« Compresser PDF »**.
 - **Repo miroir :** `heavy-ops`, un tableau de bord de type SaaS interne.
 
-On n'a pas accès au code d'iLovePDF. Le site réel est donc **mesuré et analysé de l'extérieur**, et nos recommandations restent des recommandations. Le miroir `heavy-ops` sert à **implémenter et mesurer** des optimisations sur des problèmes **du même type** que ceux d'un service web à fort trafic :
+On n'a pas accès au code d'iLovePDF. Le site réel est donc **mesuré et analysé de l'extérieur**, et nos recommandations restent des recommandations. Le repo miroir `heavy-ops` sert à **implémenter et mesurer** des optimisations sur des problèmes **du même type** que ceux d'un service web à fort trafic :
 - requêtes réseau inutiles ;
 - données envoyées en trop ;
 - cache mal configuré ;
 - journaux (logs) bavards.
 
-⚠️ Le miroir ne reproduit pas iLovePDF à l'identique. Il n'a ni envoi de fichier ni compression. Ses problèmes (polling, absence de pagination) **n'ont pas été observés sur iLovePDF**. Ils servent à démontrer la démarche, mesures avant et après à l'appui.
+⚠️ Le repo miroir ne reproduit pas iLovePDF à l'identique. Il n'a ni envoi de fichier ni compression. Ses problèmes (polling, absence de pagination) **n'ont pas été observés sur iLovePDF**. Ils servent à démontrer la démarche, mesures avant et après à l'appui.
 
 ---
 
@@ -73,7 +73,7 @@ Exclus : les autres outils d'iLovePDF, les applications ordinateur et mobile, l'
 | Affirmation de la v1 | Correction |
 |---|---|
 | « Bundle non minifié » | Faux : le JavaScript est minifié |
-| « Polling toutes les 2 s sur iLovePDF » | Non observé lors des mesures. Le polling concerne le **miroir** |
+| « Polling toutes les 2 s sur iLovePDF » | Non observé lors des mesures. Le polling concerne le **repo miroir** |
 | « Fichiers non purgés » | Faux : suppression sous 2 h, avec un bouton de suppression immédiate |
 | « Absence de limitations d'usage » | Faux : 2 fichiers et 200 Mo en gratuit |
 | « Aucune information sur les Mo économisés » | Partiellement faux : le gain en Mo s'affiche **après** la compression |
@@ -103,7 +103,7 @@ La maturité est **estimée de l'extérieur**, à partir de signaux observables.
 |---|---|---|---|
 | 1. Sensibiliser | Toute l'équipe | Atelier de 2 h : présentation des mesures (EcoIndex D, 56 % de publicité, 3 900 tCO2e par an) | Support d'atelier (ce deck) |
 | 2. Former | Développeurs | RGESN et RWEB, lecture d'un rapport Lighthouse et GreenIT | Référentiel projet (`referentiel.md`) |
-| 3. Outiller | Développeurs | Lighthouse CI dans GitHub Actions : chaque PR est mesurée automatiquement | Workflow CI (démontré sur le miroir) |
+| 3. Outiller | Développeurs | Lighthouse CI dans GitHub Actions : chaque PR est mesurée automatiquement | Workflow CI (démontré sur le repo miroir) |
 | 4. Arbitrer | Produit et marketing | Atelier : publicité différée **sans perte de revenus** (chargée après l'action principale) | Décision documentée |
 | 5. Suivre | Produit | Revue trimestrielle du budget environnemental | Tableau de bord des KPI (`kpi-budget.md`) |
 
@@ -113,7 +113,7 @@ La maturité est **estimée de l'extérieur**, à partir de signaux observables.
 
 - **Budget environnemental : −20 % de CO2e et d'eau par compression.** Le détail est dans `kpi-budget.md`.
 - **Site réel :** cibles recommandées, sans implémentation possible.
-- **Miroir :** cibles **mesurées** avant et après chaque optimisation.
+- **Repo miroir :** cibles **mesurées** avant et après chaque optimisation.
 
 ### Arbitrages gains / efforts / contraintes
 
@@ -123,7 +123,7 @@ La maturité est **estimée de l'extérieur**, à partir de signaux observables.
 | Supprimer la publicité | Plus fort | Faible | Fin du modèle gratuit | **Écartée** |
 | Informer avant l'envoi (site réel) | Évite des envois et des traitements inutiles | Moyen | Estimer le gain sans envoyer le fichier | **Recommandée**, avec maquette possible |
 | Polyfills conditionnels, JS inutilisé, cache 1 an (site réel) | LCP 6 s → 2,5 s visé, −324 Kio | Faible à moyen | Compatibilité avec les vieux navigateurs, conservée | **Recommandée** |
-| Stopper le polling (miroir) | Requêtes en arrière-plan → 0 | Faible | Fraîcheur des données | **À implémenter** (PR 1) |
-| Pagination serveur (miroir) | Poids des réponses API fortement réduit | Faible | Statistiques à calculer côté serveur | **À implémenter** (PR 2) |
-| Cache HTTP (miroir) | Moins de requêtes et de Ko lors des visites suivantes | Faible | Invalider le cache au déploiement | **À implémenter** (PR 3) |
+| Stopper le polling (repo miroir) | Requêtes en arrière-plan → 0 | Faible | Fraîcheur des données | **À implémenter** (PR 1) |
+| Pagination serveur (repo miroir) | Poids des réponses API fortement réduit | Faible | Statistiques à calculer côté serveur | **À implémenter** (PR 2) |
+| Cache HTTP (repo miroir) | Moins de requêtes et de Ko lors des visites suivantes | Faible | Invalider le cache au déploiement | **À implémenter** (PR 3) |
 | Hébergeur 100 % renouvelable (site réel) | Potentiellement fort | Élevé | Migration d'infrastructure | **À étudier** |
